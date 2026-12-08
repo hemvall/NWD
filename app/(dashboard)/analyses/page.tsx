@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { History, PieChart, TrendingUp } from 'lucide-react'
 import Header from '@/components/layout/Header'
@@ -34,12 +34,25 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   </section>
 }
 
+function routeTab(): Tab {
+  if (typeof window === 'undefined') return 'historique'
+  const requested = new URLSearchParams(window.location.search).get('tab')
+  return requested === 'projections' || requested === 'repartition' ? requested : 'historique'
+}
+function subscribeToRouteTab(listener: () => void) {
+  window.addEventListener('popstate', listener)
+  return () => window.removeEventListener('popstate', listener)
+}
+function serverTab(): Tab { return 'historique' }
+
 export default function AnalysesPage() {
-  const [tab, setTab] = useState<Tab>('historique')
-  useEffect(() => {
-    const requested = new URLSearchParams(window.location.search).get('tab')
-    if (requested === 'projections' || requested === 'repartition' || requested === 'historique') setTab(requested)
-  }, [])
+  const initialTab = useSyncExternalStore(subscribeToRouteTab, routeTab, serverTab)
+  const [tabOverride, setTabOverride] = useState<Tab | null>(null)
+  const tab = tabOverride ?? initialTab
+  function navigateTab(next: Tab) {
+    setTabOverride(next)
+    window.history.replaceState(null, '', next === 'historique' ? '/analyses' : '/analyses?tab=' + next)
+  }
   const portfolio = usePortfolio()
   const { liabilities } = useLiabilities()
   const { snapshots, isLoading: snapshotsLoading, upsertSnapshot, deleteSnapshot } = useSnapshots()
@@ -76,7 +89,7 @@ export default function AnalysesPage() {
 
         <div className="flex gap-2 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0 pb-3 no-scrollbar" role="group" aria-label="Type d'analyse">
           {TABS.map(({ id, label, icon: Icon }) => (
-            <button type="button" key={id} aria-pressed={tab === id} onClick={() => setTab(id)}
+            <button type="button" key={id} aria-pressed={tab === id} onClick={() => navigateTab(id)}
               className={'rounded-full px-4 py-2.5 text-sm flex items-center gap-2 whitespace-nowrap border transition-colors ' + (tab === id ? 'bg-white text-black border-white' : 'bg-white/[0.04] border-white/[0.08] text-white/50 hover:text-white')}>
               <Icon className="h-4 w-4" />{label}
             </button>
