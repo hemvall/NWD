@@ -31,6 +31,7 @@ export function useSnapshots() {
         total_liabilities: totalLiabilities,
         net_worth: netWorth,
         snapshot_date: todayISO(),
+        is_automatic: true,
       },
       { onConflict: 'user_id,snapshot_date' }
     )
@@ -56,6 +57,7 @@ export function useSnapshots() {
         total_liabilities: totalLiabilities,
         net_worth: netWorth,
         snapshot_date: date,
+        is_automatic: false,
         ...(assetDetails ? { asset_details: assetDetails } : {}),
         ...(liabilityDetails ? { liability_details: liabilityDetails } : {}),
       },
@@ -72,5 +74,5 @@ export function useSnapshots() {
     await mutate()
   }
 
-  return { snapshots: data ?? [], isLoading, error, upsertTodaySnapshot, upsertSnapshot, deleteSnapshot }
+  return { snapshots: data ?? [], isLoading, error, upsertTodaySnapshot, upsertSnapshot, deleteSnapshot, mutate }
 }

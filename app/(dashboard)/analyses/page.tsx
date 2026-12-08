@@ -14,10 +14,11 @@ import AllocationDonut from '@/components/dashboard/AllocationDonut'
 import CategoryBreakdown from '@/components/dashboard/CategoryBreakdown'
 import GoalTracker from '@/components/dashboard/GoalTracker'
 import KPIIndicators from '@/components/dashboard/KPIIndicators'
-import { useAssets } from '@/hooks/useAssets'
-import { useLiabilities } from '@/hooks/useLiabilities'
+import { usePortfolio } from '@/hooks/usePortfolio'
 import { useSnapshots } from '@/hooks/useSnapshots'
+import { useLiabilities } from '@/hooks/useLiabilities'
 import { useGoal } from '@/hooks/useGoal'
+import type { NetWorthSnapshot, AssetDetails } from '@/lib/types'
 
 type Tab = 'historique' | 'projections' | 'repartition'
 const TABS: { id: Tab; label: string; icon: typeof History }[] = [
@@ -35,14 +36,31 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function AnalysesPage() {
   const [tab, setTab] = useState<Tab>('historique')
-  const { assets, totalAssets, isLoading: assetsLoading } = useAssets()
-  const { liabilities, totalLiabilities, isLoading: liabilitiesLoading } = useLiabilities()
+  const portfolio = usePortfolio()
+  const { liabilities } = useLiabilities()
   const { snapshots, isLoading: snapshotsLoading, upsertSnapshot, deleteSnapshot } = useSnapshots()
   const { goal, isLoading: goalLoading } = useGoal()
   const reducedMotion = useReducedMotion()
   const latestSnapshot = snapshots[snapshots.length - 1] ?? null
-  const hasLive = assets.length > 0 || liabilities.length > 0
-  const netWorth = hasLive ? totalAssets - totalLiabilities : latestSnapshot?.net_worth ?? 0
+  const anchor = portfolio.anchor?.asset_details
+  const breakdown: AssetDetails = {
+    immobilier: portfolio.categories.real_estate.total,
+    cto: portfolio.categories.stocks.total,
+    livrets: portfolio.categories.cash.total,
+    cryptos: portfolio.categories.crypto.total,
+    voiture: anchor?.voiture ?? 0,
+    montres: Math.max(0, (anchor?.montres ?? 0) + (portfolio.categories.collection.total - portfolio.categories.collection.baseline)),
+    cartesPokemon: anchor?.cartesPokemon ?? 0,
+    jeuxPokemon: anchor?.jeuxPokemon ?? 0,
+    autres: Math.max(0, portfolio.categories.other.total - (anchor?.voiture ?? 0)) + portfolio.categories.retirement.total,
+  }
+  const liveSnapshot: NetWorthSnapshot = {
+    ...(latestSnapshot ?? { id: 'preview', user_id: '', snapshot_date: new Date().toISOString().slice(0,10) }),
+    total_assets: portfolio.totalAssets, total_liabilities: portfolio.liabilities,
+    net_worth: portfolio.netWorth, asset_details: breakdown,
+  }
+  const netWorth = portfolio.netWorth
+
 
   return (
     <>
@@ -71,12 +89,12 @@ export default function AnalysesPage() {
             {tab === 'projections' && <>
               <Section title="Mes indicateurs"><KPIIndicators snapshots={snapshots} goal={goal} isLoading={snapshotsLoading || goalLoading} /></Section>
               <Section title="Mon objectif"><GoalTracker goal={goal} netWorth={netWorth} isLoading={goalLoading} /></Section>
-              <Section title="Projection du patrimoine"><ProjectionSimulator latestSnapshot={latestSnapshot} totalLiabilities={hasLive ? totalLiabilities : latestSnapshot?.total_liabilities ?? 0} isLoading={assetsLoading || liabilitiesLoading || snapshotsLoading} /></Section>
-              <Section title="Simulation Monte-Carlo"><MonteCarloSimulator latestSnapshot={latestSnapshot} totalLiabilities={hasLive ? totalLiabilities : latestSnapshot?.total_liabilities ?? 0} isLoading={snapshotsLoading} /></Section>
+              <Section title="Projection du patrimoine"><ProjectionSimulator latestSnapshot={liveSnapshot} totalLiabilities={portfolio.liabilities} isLoading={portfolio.isLoading} /></Section>
+              <Section title="Simulation Monte-Carlo"><MonteCarloSimulator latestSnapshot={liveSnapshot} totalLiabilities={portfolio.liabilities} isLoading={portfolio.isLoading} /></Section>
             </>}
             {tab === 'repartition' && <>
-              <Section title="Allocation de mes actifs"><AllocationDonut assets={assets} assetDetails={latestSnapshot?.asset_details} totalAssets={hasLive ? totalAssets : latestSnapshot?.total_assets ?? 0} isLoading={assetsLoading || snapshotsLoading} /></Section>
-              <Section title="Détail des catégories"><CategoryBreakdown assets={assets} liabilities={liabilities} assetDetails={latestSnapshot?.asset_details} liabilityDetails={latestSnapshot?.liability_details} isLoading={assetsLoading || liabilitiesLoading || snapshotsLoading} /></Section>
+              <Section title="Allocation de mes actifs"><AllocationDonut assets={portfolio.assets} assetDetails={breakdown} totalAssets={portfolio.totalAssets} isLoading={portfolio.isLoading} /></Section>
+              <Section title="Détail des catégories"><CategoryBreakdown assets={portfolio.assets} liabilities={liabilities} assetDetails={breakdown} liabilityDetails={latestSnapshot?.liability_details} isLoading={portfolio.isLoading} /></Section>
             </>}
           </motion.div>
         </AnimatePresence>

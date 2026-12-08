@@ -21,6 +21,12 @@ export interface Asset {
   name: string
   category: AssetCategory
   value: number
+  pricing_mode?: 'manual' | 'market'
+  symbol?: string | null
+  quantity?: number | null
+  allocated_value?: number
+  price_eur?: number | null
+  quote_updated_at?: string | null
   notes?: string | null
   created_at: string
   updated_at: string
@@ -72,6 +78,7 @@ export interface NetWorthSnapshot {
   total_liabilities: number
   net_worth: number
   snapshot_date: string
+  is_automatic?: boolean
   asset_details?: AssetDetails | null
   liability_details?: LiabilityDetails | null
 }
@@ -88,6 +95,10 @@ export interface AssetFormData {
   name: string
   category: AssetCategory
   value: string
+  pricing_mode?: 'manual' | 'market'
+  symbol?: string
+  quantity?: string
+  allocated_value?: string
   notes?: string
 }
 
