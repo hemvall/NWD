@@ -47,7 +47,7 @@ async function usdToEur(): Promise<number> {
   return data.rate!
 }
 
-async function stockPrice(symbol: string, rate: number): Promise<Quote | null> {
+async function stockPrice(symbol: string): Promise<Quote | null> {
   // Yahoo Chart is an unofficial public endpoint. A failed/rate-limited query
   // is never replaced with an invented price.
   const url = 'https://query1.finance.yahoo.com/v8/finance/chart/' + encodeURIComponent(symbol) + '?interval=1d&range=5d'
@@ -64,7 +64,7 @@ async function stockPrice(symbol: string, rate: number): Promise<Quote | null> {
   if (!Number.isFinite(value) || value <= 0 || !['USD','EUR'].includes(currency)) return null
   const rawTimestamp = Number(meta?.regularMarketTime)
   return {
-    price_eur: currency === 'USD' ? value * rate : value,
+    price_eur: currency === 'USD' ? value * await usdToEur() : value,
     updated_at: rawTimestamp > 0 ? new Date(rawTimestamp * 1000).toISOString() : new Date().toISOString(),
     source: 'Yahoo Finance (non officiel)' + (currency === 'USD' ? ' · Frankfurter FX' : ''),
   }
@@ -86,9 +86,8 @@ export async function GET(request: NextRequest) {
   }
   if (stocks.length) {
     try {
-      const rate = await usdToEur()
       const results = await Promise.all(stocks.map(async symbol => {
-        try { return await stockPrice(symbol, rate) } catch { return null }
+        try { return await stockPrice(symbol) } catch { return null }
       }))
       results.forEach((value,i) => { if (value) prices['stocks:' + stocks[i]] = value })
     } catch { warnings.push('Cours boursiers / taux de change indisponibles') }

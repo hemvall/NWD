@@ -179,12 +179,12 @@ export default function AssetsPage() {
                         <p className="font-medium text-sm truncate">{asset.name}</p>
                         <p className="text-[11px] text-white/35 mt-1 truncate">
                           {asset.pricing_mode === 'market'
-                            ? (asset.symbol+' · '+precise(Number(asset.quantity ?? 0))+' unités')
+                            ? (Number(asset.quantity ?? 0) > 0 ? asset.symbol+' · '+precise(Number(asset.quantity ?? 0))+' unités' : asset.symbol+' · quantité à renseigner')
                             : 'Valorisation manuelle'}
                           {asset.is_stale && asset.pricing_mode === 'market' ? (asset.quote_time ? ' · cours ancien' : ' · cours indisponible') : ''}
                         </p>
                       </div>
-                      <div className="flex gap-2 shrink-0 items-center"><span className="text-sm font-semibold tabular-nums">{money(asset.current_value)}</span>
+                      <div className="flex gap-2 shrink-0 items-center"><span className="text-sm font-semibold tabular-nums">{asset.pricing_mode === 'market' && Number(asset.quantity ?? 0) <= 0 ? 'À compléter' : money(asset.current_value)}</span>
                         <ChevronDown className={'w-4 h-4 text-white/35 transition-transform '+(isOpen?'rotate-180':'')}/></div>
                     </button>
                     <AnimatePresence initial={false}>
@@ -203,7 +203,7 @@ export default function AssetsPage() {
                           {asset.notes && <div className="mt-4"><p className="text-[11px] text-white/40">Notes</p><p className="mt-1 text-sm text-white/70 whitespace-pre-wrap break-words">{asset.notes}</p></div>}
                           <div className="flex gap-2 mt-5">
                             <button type="button" onClick={() => {setEditing(asset);setDialog(true);setMutationError('')}}
-                              className="flex-1 flex justify-center items-center gap-2 bg-white text-black text-xs font-semibold py-3 rounded-xl"><Pencil className="w-3.5 h-3.5"/>Modifier</button>
+                              className="flex-1 flex justify-center items-center gap-2 bg-white text-black text-xs font-semibold py-3 rounded-xl"><Pencil className="w-3.5 h-3.5"/>{asset.pricing_mode === 'market' && Number(asset.quantity ?? 0) <= 0 ? 'Renseigner mes parts' : 'Modifier'}</button>
                             <button type="button" disabled={deleting} onClick={() => deletePending === asset.id ? void remove(asset.id) : setDeletePending(asset.id)}
                               className="flex-1 flex justify-center items-center gap-2 border border-rose-300/15 text-rose-300 text-xs py-3 rounded-xl disabled:opacity-50">
                               <Trash2 className="w-3.5 h-3.5"/>{deletePending === asset.id ? 'Confirmer' : 'Supprimer'}
