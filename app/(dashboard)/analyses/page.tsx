@@ -106,7 +106,7 @@ export default function AnalysesPage() {
                   <Section title="Objectif historique"><GoalTracker goal={goal} netWorth={netWorth} isLoading={goalLoading} /></Section>
                 </div>
               </details>
-            </>
+            </>}
             {tab === 'repartition' && <>
               <Section title="Allocation de mes actifs"><AllocationDonut assets={portfolio.assets} assetDetails={breakdown} totalAssets={portfolio.totalAssets} isLoading={portfolio.isLoading} /></Section>
               <Section title="Détail des catégories"><CategoryBreakdown assets={portfolio.assets} liabilities={liabilities} assetDetails={breakdown} liabilityDetails={latestSnapshot?.liability_details} isLoading={portfolio.isLoading} /></Section>
