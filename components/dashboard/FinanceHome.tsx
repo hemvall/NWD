@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight, ArrowRight, Bitcoin, Landmark, Plus, TrendingUp, Wallet, Layers3 } from 'lucide-react'
+import { ArrowDownRight, ArrowUpRight, ArrowRight, Bitcoin, Landmark, Plus, TrendingUp, Wallet, Layers3, Target } from 'lucide-react'
 import Header from '@/components/layout/Header'
 import MetricCard from '@/components/dashboard/MetricCard'
 import WealthEvolution from '@/components/dashboard/WealthEvolution'
@@ -90,6 +90,12 @@ export default function FinanceHome() {
         <div className="mt-7">
           <WealthEvolution snapshots={snapshots} isLoading={portfolio.snapshotsLoading} />
         </div>
+
+        <Link href="/analyses?tab=projections" className="group mt-5 flex items-center justify-between gap-3 rounded-[24px] border border-emerald-300/15 bg-emerald-400/[0.065] p-5 hover:bg-emerald-400/[0.095] transition-colors">
+          <div className="flex items-center gap-3"><span className="h-10 w-10 flex items-center justify-center rounded-2xl bg-emerald-400/10 text-emerald-300"><Target className="h-5 w-5" /></span>
+            <div><p className="text-sm font-semibold">Mes prochains paliers</p><p className="text-xs text-white/45 mt-1">Prévoir mon patrimoine selon mon salaire et mon épargne</p></div></div>
+          <ArrowRight className="h-4 w-4 text-emerald-300 group-hover:translate-x-1 transition-transform" />
+        </Link>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mt-5 px-1">
           <p className="text-[11px] text-white/30">{disclaimer}</p>
           <Link href="/analyses" className="inline-flex items-center gap-1.5 text-xs text-white/60 hover:text-white">

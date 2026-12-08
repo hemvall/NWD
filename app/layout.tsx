@@ -9,6 +9,7 @@ export const metadata: Metadata = {
   title: 'NWD — Mon patrimoine',
   description: 'Suivez votre patrimoine, votre épargne, vos actions et vos cryptomonnaies.',
   appleWebApp: { capable: true, title: 'NWD', statusBarStyle: 'black-translucent' },
+  icons: { icon: '/nwd-icon.png', apple: '/apple-touch-icon.png' },
 }
 
 export const viewport: Viewport = {
