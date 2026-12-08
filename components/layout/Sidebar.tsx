@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { BarChart3, House, Layers3, LogOut, Settings2, Wallet } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
@@ -23,7 +24,7 @@ export default function Sidebar() {
   return (
     <aside className="hidden lg:flex flex-col w-[240px] shrink-0 sticky top-0 h-screen bg-[#0a0b0d] border-r border-white/[0.065] p-5">
       <Link href="/" className="flex items-center gap-3 px-2 py-4 mb-10">
-        <div className="w-10 h-10 rounded-[14px] bg-white text-black text-lg font-black flex items-center justify-center">N</div>
+        <Image src="/nwd-icon.png" width={44} height={44} alt="Logo NWD" className="rounded-[14px]" />
         <div><p className="font-black text-xl tracking-[-0.065em]">NWD<span className="text-emerald-400">.</span></p><p className="text-[10px] tracking-[0.12em] uppercase text-white/30">Finance personnelle</p></div>
       </Link>
       <p className="uppercase tracking-[0.2em] text-[10px] text-white/25 px-3 mb-4">Navigation</p>

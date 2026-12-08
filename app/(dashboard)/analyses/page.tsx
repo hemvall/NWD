@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { History, PieChart, TrendingUp } from 'lucide-react'
 import Header from '@/components/layout/Header'
@@ -8,7 +8,7 @@ import WealthEvolution from '@/components/dashboard/WealthEvolution'
 import ComparisonView from '@/components/dashboard/ComparisonView'
 import SavingsRate from '@/components/dashboard/SavingsRate'
 import SnapshotManager from '@/components/dashboard/SnapshotManager'
-import ProjectionSimulator from '@/components/dashboard/ProjectionSimulator'
+import ForecastStudio from '@/components/dashboard/ForecastStudio'
 import MonteCarloSimulator from '@/components/dashboard/MonteCarloSimulator'
 import AllocationDonut from '@/components/dashboard/AllocationDonut'
 import CategoryBreakdown from '@/components/dashboard/CategoryBreakdown'
@@ -36,6 +36,10 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 export default function AnalysesPage() {
   const [tab, setTab] = useState<Tab>('historique')
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get('tab')
+    if (requested === 'projections' || requested === 'repartition' || requested === 'historique') setTab(requested)
+  }, [])
   const portfolio = usePortfolio()
   const { liabilities } = useLiabilities()
   const { snapshots, isLoading: snapshotsLoading, upsertSnapshot, deleteSnapshot } = useSnapshots()
@@ -87,11 +91,22 @@ export default function AnalysesPage() {
               <Section title="Tous mes relevés"><SnapshotManager snapshots={snapshots} liabilities={liabilities} isLoading={snapshotsLoading} onSave={upsertSnapshot} onDelete={deleteSnapshot} /></Section>
             </>}
             {tab === 'projections' && <>
-              <Section title="Mes indicateurs"><KPIIndicators snapshots={snapshots} goal={goal} isLoading={snapshotsLoading || goalLoading} /></Section>
-              <Section title="Mon objectif"><GoalTracker goal={goal} netWorth={netWorth} isLoading={goalLoading} /></Section>
-              <Section title="Projection du patrimoine"><ProjectionSimulator latestSnapshot={liveSnapshot} totalLiabilities={portfolio.liabilities} isLoading={portfolio.isLoading} /></Section>
-              <Section title="Simulation Monte-Carlo"><MonteCarloSimulator latestSnapshot={liveSnapshot} totalLiabilities={portfolio.liabilities} isLoading={portfolio.isLoading} /></Section>
-            </>}
+              <ForecastStudio initial={{
+                netWorth: portfolio.netWorth,
+                stocks: portfolio.categories.stocks.total,
+                crypto: portfolio.categories.crypto.total,
+                cash: portfolio.categories.cash.total,
+              }} goalAmount={goal?.target_net_worth} isLoading={portfolio.isLoading} />
+              <details className="finance-surface p-5 sm:p-6 group">
+                <summary className="cursor-pointer font-semibold text-sm text-white/80 hover:text-white">Outils avancés : simulation probabiliste et indicateurs</summary>
+                <div className="space-y-5 mt-5 border-t border-white/[0.07] pt-5">
+                  <p className="text-xs text-white/40">La simulation Monte-Carlo utilise ses propres hypothèses indépendantes du profil ci-dessus.</p>
+                  <Section title="Monte-Carlo"><MonteCarloSimulator latestSnapshot={liveSnapshot} totalLiabilities={portfolio.liabilities} isLoading={portfolio.isLoading} /></Section>
+                  <Section title="Indicateurs"><KPIIndicators snapshots={snapshots} goal={goal} isLoading={snapshotsLoading || goalLoading} /></Section>
+                  <Section title="Objectif historique"><GoalTracker goal={goal} netWorth={netWorth} isLoading={goalLoading} /></Section>
+                </div>
+              </details>
+            </>
             {tab === 'repartition' && <>
               <Section title="Allocation de mes actifs"><AllocationDonut assets={portfolio.assets} assetDetails={breakdown} totalAssets={portfolio.totalAssets} isLoading={portfolio.isLoading} /></Section>
               <Section title="Détail des catégories"><CategoryBreakdown assets={portfolio.assets} liabilities={liabilities} assetDetails={breakdown} liabilityDetails={latestSnapshot?.liability_details} isLoading={portfolio.isLoading} /></Section>

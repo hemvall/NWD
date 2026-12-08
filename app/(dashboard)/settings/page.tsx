@@ -2,12 +2,13 @@
 
 import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import Link from 'next/link'
 import Header from '@/components/layout/Header'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Separator } from '@/components/ui/separator'
-import { Loader2, Download, Trash2, Target, Upload } from 'lucide-react'
+import { Loader2, Download, Trash2, Target, Upload, ArrowUpRight, Sparkles } from 'lucide-react'
 import { useGoal } from '@/hooks/useGoal'
 import { useAssets } from '@/hooks/useAssets'
 import { useLiabilities } from '@/hooks/useLiabilities'
@@ -180,6 +181,14 @@ export default function SettingsPage() {
     <>
       <Header title="Settings" />
       <main className="flex-1 px-4 md:px-6 py-5 max-w-xl mx-auto w-full space-y-6">
+
+        <Link href="/analyses?tab=projections" className="group flex items-center justify-between gap-3 p-5 rounded-2xl border border-emerald-300/15 bg-emerald-400/[0.065] hover:bg-emerald-400/[0.10] transition-colors">
+          <div className="flex items-start gap-3">
+            <span className="h-10 w-10 rounded-2xl bg-emerald-400/10 text-emerald-300 flex items-center justify-center shrink-0"><Sparkles className="h-5 w-5" /></span>
+            <div><p className="font-semibold text-sm text-white">Mon profil de projection</p><p className="text-xs text-white/50 mt-1 leading-relaxed">Salaire, dépenses, épargne mensuelle et objectifs à long terme. Configurer dans Analyses → Projections.</p></div>
+          </div>
+          <ArrowUpRight className="h-4 w-4 text-emerald-300 shrink-0" />
+        </Link>
 
         {/* Account */}
         <section className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-5">

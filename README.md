@@ -42,3 +42,11 @@ npm run build
 Variables côté Vercel : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` et, facultativement, `COINGECKO_DEMO_API_KEY`. Ne pas committer de clés secrètes.
 
 Migration déjà appliquée à Supabase : colonnes de marché et d'allocation dans `assets`, drapeau `is_automatic` dans `net_worth_snapshots`. Les anciens relevés n'ont pas été modifiés.
+
+## Projection studio and app icon
+
+- **Analyses → Projections** (`/analyses?tab=projections`): enter net salary, monthly spending, planned savings, time horizon, target, returns, inflation and allocation of future savings.
+- The profile is saved per authenticated user in Supabase (`finance_forecast_profiles`, RLS enabled), and can also be accessed from Settings and the dashboard.
+- Compares prudent / central / dynamic deterministic scenarios. Milestone dates and personalized budget feedback are illustrative, not investment recommendations. No tax, sale of other assets, or debt amortization is modeled.
+- Generated NWD brand icon lives in `public/nwd-icon.png`, `public/apple-touch-icon.png` and `app/icon.png`.
+- Forecast model tests: `npm run test:forecast`.
