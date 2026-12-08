@@ -74,5 +74,5 @@ export function useSnapshots() {
     await mutate()
   }
 
-  return { snapshots: data ?? [], isLoading, error, upsertTodaySnapshot, upsertSnapshot, deleteSnapshot }
+  return { snapshots: data ?? [], isLoading, error, upsertTodaySnapshot, upsertSnapshot, deleteSnapshot, mutate }
 }
