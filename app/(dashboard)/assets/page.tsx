@@ -51,8 +51,10 @@ export default function AssetsPage() {
   const reducedMotion = useReducedMotion()
 
   useEffect(() => {
-    const category = new URLSearchParams(window.location.search).get('category')
+    const params = new URLSearchParams(window.location.search)
+    const category = params.get('category')
     if (category && FILTERS.some(f => f.id === category)) setFilter(category as Filter)
+    if (params.get('add') === '1') setDialog(true)
   }, [])
 
   const visible = useMemo(() => assets.filter(a => {

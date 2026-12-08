@@ -53,7 +53,7 @@ export default function FinanceHome() {
             <p className="text-[11px] uppercase tracking-[0.2em] text-white/35 mb-2">Vue d'ensemble</p>
             <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.06em]">Mon patrimoine<span className="text-emerald-400">.</span></h1>
           </div>
-          <Link href="/assets" className="inline-flex items-center gap-2 rounded-full bg-white text-black px-4 py-2.5 text-xs sm:text-sm font-semibold hover:bg-white/85 transition-colors shrink-0">
+          <Link href="/assets?add=1" className="inline-flex items-center gap-2 rounded-full bg-white text-black px-4 py-2.5 text-xs sm:text-sm font-semibold hover:bg-white/85 transition-colors shrink-0">
             <Plus className="w-4 h-4" /> <span className="hidden min-[380px]:inline">Ajouter</span><span className="min-[380px]:hidden">Actif</span>
           </Link>
         </div>
