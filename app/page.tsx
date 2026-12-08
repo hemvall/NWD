@@ -1,8 +1,10 @@
-import Image from "next/image";
-import DashboardPage from "./(dashboard)/page"
+import DashboardLayout from './(dashboard)/layout'
+import FinanceHome from '@/components/dashboard/FinanceHome'
 
 export default function Home() {
   return (
-    <DashboardPage/>
-  );
+    <DashboardLayout>
+      <FinanceHome />
+    </DashboardLayout>
+  )
 }

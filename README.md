@@ -1,36 +1,34 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NWD — Personal finance
 
-## Getting Started
+NWD is a mobile-first personal finance tracker built with Next.js, Recharts, Framer Motion and Supabase. It tracks **assets, liabilities, net worth and historical snapshots**.
 
-First, run the development server:
+## Main screens
+
+- **Home** (`/`): net worth, grouped market/savings totals, historical sparklines and a net-worth chart.
+- **Portfolios** (`/assets`): one record per holding (ETF, stock, crypto, savings account, etc.), with name, category, euro valuation and optional details. Filter, search, expand, edit or remove a holding.
+- **Analysis** (`/analyses`): net-worth history, historical comparisons, monthly savings, portfolio allocation and projections.
+- **Debts** (`/liabilities`): liabilities and editing.
+- **Settings** (`/settings`): goals, export and account management.
+
+## Important data behavior
+
+Values are **entered manually**; NWD does not claim to fetch live broker or crypto prices. Sparklines for portfolio categories show actual saved net-worth snapshots only when historical category detail exists. No synthetic price history is generated.
+
+The existing Supabase `assets`, `liabilities` and `net_worth_snapshots` tables are reused without a schema migration. To describe a holding, create a separate asset record for each instrument and use its optional notes field for the ticker, quantity, broker or account name. When there are no live asset rows, historical category totals may be shown as the last recorded snapshot.
+
+## Run locally
 
 ```bash
+npm ci
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in your local environment. Never commit secrets.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Quality checks
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+npx tsc --noEmit
+npm run lint
+npm run build
+```

@@ -252,3 +252,73 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.2);
 }
+
+
+/* ── NWD finance redesign · quiet, tactile, mobile-first ── */
+:root, .dark {
+  --background: #08090b;
+  --card: #121315;
+  --popover: #18191c;
+  --foreground: #fafafa;
+}
+html { background: #08090b; color-scheme: dark; }
+body {
+  background: #08090b !important;
+  color: #f7f7f8;
+  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+}
+::selection { color: #08090b; background: #86efac; }
+.finance-surface, .metric-surface {
+  background: linear-gradient(150deg, rgba(28, 29, 32, 0.94), rgba(11, 12, 14, 0.98) 70%);
+  border: 1px solid rgba(255,255,255,0.10);
+  border-radius: 26px;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.085), 0 18px 45px rgba(0,0,0,.13);
+}
+.metric-surface {
+  background: radial-gradient(ellipse at 2% 2%, rgba(255,255,255,.055), transparent 58%),
+              linear-gradient(130deg, #1a1b1e, #0b0c0e 70%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.21), 0 14px 35px rgba(0,0,0,.18);
+  transition: border-color .25s ease, box-shadow .25s ease, transform .25s ease;
+}
+.metric-surface:hover {
+  border-color: rgba(255,255,255,.2);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.23), 0 16px 38px rgba(0,0,0,.2);
+  transform: translateY(-2px);
+}
+.hero-wealth {
+  background: radial-gradient(ellipse at 88% 73%, rgba(16, 111, 76, .2), transparent 58%),
+              radial-gradient(ellipse at 1% 0%, rgba(255,255,255,.08), transparent 55%),
+              linear-gradient(120deg, #191a1d, #0a0c0d 76%);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.22), 0 18px 55px rgba(0,0,0,.16);
+}
+.chart-dot-field {
+  background-image: radial-gradient(circle, rgba(255,255,255,.19) .8px, transparent 1px);
+  background-size: 7px 7px;
+  background-position: center center;
+  mask-image: linear-gradient(to right, transparent, black 44%, black);
+  -webkit-mask-image: linear-gradient(to right, transparent, black 44%, black);
+}
+.mobile-dock {
+  background: rgba(31,32,35,.89);
+  backdrop-filter: blur(28px) saturate(160%);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 9999px;
+  box-shadow: inset 0 1.4px 0 rgba(255,255,255,.21), 0 12px 40px rgba(0,0,0,.7);
+}
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display:none; }
+button, a, input, textarea, select { touch-action: manipulation; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid rgba(67,221,158,.85);
+  outline-offset: 3px;
+}
+@media (max-width: 640px) {
+  .metric-surface, .finance-surface { border-radius: 24px; }
+  .metric-surface:hover { transform:none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .metric-surface { transition: none; }
+  *, *::before, *::after { scroll-behavior:auto !important; }
+}
