@@ -5,6 +5,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { AlertCircle, ArrowRight, CalendarDays, Check, ChevronDown, PiggyBank, Save, Target, TrendingUp } from 'lucide-react'
 import { useForecastSettings } from '@/hooks/useForecastSettings'
+import ForecastAllocationDonut from '@/components/dashboard/ForecastAllocationDonut'
 import {
   cleanForecastSettings, DEFAULT_FORECAST, forecastTimeline, milestoneLevels, monthToLabel, normalizedShares, projectForecast,
   type ForecastSettings, type ForecastStart, type ScenarioKey, type ForecastPoint,
@@ -278,6 +279,13 @@ export default function ForecastStudio({ initial, goalAmount, isLoading: portfol
             </AreaChart>
           </ResponsiveContainer>
         </div>
+        <ForecastAllocationDonut
+          point={end}
+          horizonLabel={view === 'monthly' ? 'Dans ' + months + ' mois' : 'Dans ' + years + ' ans'}
+          scenarioLabel={SCENARIOS.find(item => item.id === scenario)?.label ?? 'Central'}
+          adjustedForInflation={realValue}
+          inflationPct={s.inflationPct}
+        />
         <button type="button" aria-expanded={showRows} onClick={()=>setShowRows(!showRows)}
           className="w-full flex items-center justify-between rounded-2xl border border-white/[0.08] bg-white/[0.035] px-4 py-3.5 text-sm text-white/75 hover:text-white hover:bg-white/[0.055] transition-colors">
           <span className="flex items-center gap-2"><CalendarDays className="w-4 h-4 text-emerald-300"/>

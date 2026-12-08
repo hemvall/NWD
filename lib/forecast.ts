@@ -223,3 +223,42 @@ export function forecastTimeline(
   const maxPeriods = Math.min(Math.max(0, Math.floor(periods)), Math.floor((result.points.length - 1) / step))
   return Array.from({ length: maxPeriods + 1 }, (_, index) => result.points[index * step])
 }
+
+
+/**
+ * Values used to render the future allocation of simulated financial holdings.
+ * Nonfinancial assets and net liabilities (point.otherNet) are intentionally
+ * excluded from pie slices: a donut chart cannot represent negative values,
+ * and including them would distort the percentage denominator.
+ */
+export type ForecastAllocationKey = 'stocks' | 'crypto' | 'cash'
+export interface ForecastAllocationSlice {
+  key: ForecastAllocationKey
+  value: number
+  percent: number
+}
+export function forecastAllocation(
+  point: Pick<ForecastPoint, 'stocks' | 'crypto' | 'cash'>,
+  purchasingPowerFactor = 1,
+): { total: number; slices: ForecastAllocationSlice[] } {
+  const factor = Number.isFinite(purchasingPowerFactor) && purchasingPowerFactor > 0
+    ? purchasingPowerFactor : 1
+  const amounts: { key: ForecastAllocationKey; amount: number }[] = [
+    { key: 'stocks', amount: point.stocks },
+    { key: 'crypto', amount: point.crypto },
+    { key: 'cash', amount: point.cash },
+  ]
+  const slices = amounts.map(({ key, amount }) => ({
+    key,
+    value: Number.isFinite(amount) ? Math.max(0, amount) / factor : 0,
+    percent: 0,
+  }))
+  const total = slices.reduce((sum, slice) => sum + slice.value, 0)
+  return {
+    total,
+    slices: slices.map(slice => ({
+      ...slice,
+      percent: total > 0 ? slice.value / total * 100 : 0,
+    })),
+  }
+}
