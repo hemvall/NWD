@@ -102,7 +102,7 @@ export default function AssetsPage() {
 
         <section className="finance-surface p-5 sm:p-7 mb-6">
           <p className="text-sm text-white/50">Total des actifs du patrimoine</p>
-          <p className="text-4xl sm:text-5xl tracking-[-0.065em] tabular-nums font-semibold mt-3">{isLoading ? '—' : formatCurrency(totalAssets)}</p>
+          <p className="text-4xl sm:text-5xl tracking-[-0.065em] tabular-nums font-semibold mt-3">{isLoading ? <span className="nwd-skeleton inline-block align-middle w-[min(65vw,240px)] h-11 rounded-xl" role="status" aria-label="Chargement des actifs" /> : formatCurrency(totalAssets)}</p>
           <div className="h-px bg-white/[0.08] my-5" />
           <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 text-xs text-white/45">
             <p>{positions.length} position{positions.length>1?'s':''} détaillée{positions.length>1?'s':''} · {formatCurrency(reservedAssets)} non ventilés</p>
@@ -138,7 +138,11 @@ export default function AssetsPage() {
           <span className="text-sm text-white/50 tabular-nums">{formatCurrency(visibleTotal)}</span>
         </div>
         {(error || mutationError) && <p role="alert" className="text-sm text-rose-300 mb-4">{mutationError || String(error)}</p>}
-        {isLoading ? <div className="space-y-3">{[0,1,2].map(n => <div key={n} className="h-28 animate-pulse finance-surface"/>)}</div> :
+        {isLoading ? <div className="space-y-3">{[0,1,2].map(n => <div key={n} className="finance-surface p-5 flex items-center gap-3" aria-hidden="true">
+            <div className="nwd-skeleton w-10 h-10 shrink-0 rounded-xl" />
+            <div className="flex-1 space-y-2"><div className="nwd-skeleton w-32 h-3 rounded-full"/><div className="nwd-skeleton w-20 h-2.5 rounded-full"/></div>
+            <div className="nwd-skeleton w-20 h-5 rounded-lg" />
+          </div>)}</div> :
         groups.length === 0 ? <div className="finance-surface p-10 text-center">
           <p className="text-sm text-white/50">Aucune position pour cette recherche.</p>
           <button type="button" onClick={() => add()} className="mt-4 rounded-full bg-white text-black text-sm font-semibold px-5 py-3">Ajouter</button>

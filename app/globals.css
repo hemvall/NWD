@@ -322,3 +322,52 @@ button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visib
   .metric-surface { transition: none; }
   *, *::before, *::after { scroll-behavior:auto !important; }
 }
+
+
+/* ─── Calm, accessible route/loading motion ─────────────────────────── */
+.nwd-skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(110deg, rgba(255,255,255,.045), rgba(255,255,255,.085));
+  border: 1px solid rgba(255,255,255,.025);
+}
+.nwd-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.085), transparent);
+  animation: nwd-skeleton-sweep 1.65s ease-in-out infinite;
+  pointer-events: none;
+}
+@keyframes nwd-skeleton-sweep {
+  100% { transform: translateX(100%); }
+}
+.nav-pending-dot {
+  position: absolute;
+  z-index: 20;
+  bottom: 4px;
+  left: 50%;
+  width: 18px;
+  height: 2px;
+  transform: translateX(-50%) scaleX(0.15);
+  transform-origin: center;
+  border-radius: 999px;
+  background: #35dfa2;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .16s ease, transform .2s ease;
+}
+.nav-pending-dot-active {
+  opacity: 1;
+  transform: translateX(-50%) scaleX(1);
+  animation: nwd-nav-breathe .8s ease-in-out infinite alternate;
+}
+@keyframes nwd-nav-breathe {
+  to { opacity: .46; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .nwd-skeleton::after, .nav-pending-dot-active { animation: none; }
+  .nwd-skeleton::after { display:none; }
+  .nav-pending-dot { transition: none; }
+}

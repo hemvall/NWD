@@ -43,7 +43,7 @@ export default function FinanceHome() {
           </Link>
         </div>
 
-        <motion.section initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }}
+        <motion.section initial={reducedMotion ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
           className="hero-wealth relative overflow-hidden rounded-[30px] border border-white/[0.13] p-6 sm:p-8 mb-7">
           <span className="chart-dot-field absolute right-0 top-0 w-3/5 h-full opacity-35 pointer-events-none" />
           <div className="absolute right-0 bottom-2 w-[62%] h-[110px] sm:h-[145px] pointer-events-none opacity-65">
@@ -52,7 +52,7 @@ export default function FinanceHome() {
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-sm text-white/50"><Wallet className="w-[18px] h-[18px]" /> Patrimoine net</div>
             <div className="text-[clamp(2.2rem,7vw,4.4rem)] mt-5 mb-2 font-semibold leading-none tracking-[-0.07em] tabular-nums text-white">
-              {loading ? '—' : formatCurrency(netWorth)}
+              {loading ? <span className="nwd-skeleton inline-block align-middle w-[min(74vw,310px)] h-[48px] sm:h-[65px] rounded-xl" role="status" aria-label="Chargement du patrimoine" /> : formatCurrency(netWorth)}
             </div>
             <p className="text-xs text-white/40 max-w-[220px] sm:max-w-none">{netLabel}</p>
             <Link href="/analyses" className="inline-flex gap-2 items-center mt-7 text-xs font-medium text-emerald-300 hover:text-white transition-colors">
