@@ -35,7 +35,7 @@ export default function WealthEvolution({ snapshots, isLoading }: Props) {
         <div>
           <p className="text-[11px] uppercase tracking-[0.17em] text-white/35">Votre progression</p>
           <h2 className="text-xl sm:text-2xl font-semibold tracking-tight mt-1">Évolution du patrimoine</h2>
-          <p className="text-xs text-white/35 mt-1">D'après vos relevés enregistrés</p>
+          <p className="text-xs text-white/35 mt-1">D’après vos relevés enregistrés</p>
         </div>
         <div className="flex p-1 rounded-full bg-white/[0.05] border border-white/[0.07]" role="group" aria-label="Période">
           {(['6M', '12M', 'TOUT'] as const).map(p => (
@@ -52,7 +52,7 @@ export default function WealthEvolution({ snapshots, isLoading }: Props) {
           <div className="h-full rounded-2xl bg-white/[0.04] animate-pulse" />
         ) : points.length < 2 ? (
           <div className="h-full flex flex-col items-center justify-center text-center rounded-2xl border border-dashed border-white/10">
-            <p className="text-sm text-white/60">Pas encore assez d'historique</p>
+            <p className="text-sm text-white/60">Pas encore assez d’historique</p>
             <p className="text-xs text-white/30 mt-1">Deux relevés suffisent à afficher une courbe.</p>
           </div>
         ) : (

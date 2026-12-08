@@ -15,7 +15,7 @@ export default function Sparkline({ values, color = '#35d99a', label = 'Évoluti
   const reducedMotion = useReducedMotion()
   const data = values.filter(Number.isFinite)
   if (data.length < 2) {
-    return <div className={'flex items-center justify-center text-[10px] text-white/25 ' + className}>Pas encore d'historique</div>
+    return <div className={'flex items-center justify-center text-[10px] text-white/25 ' + className}>Pas encore d’historique</div>
   }
 
   const width = 270

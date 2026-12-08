@@ -219,7 +219,7 @@ export default function AssetsPage() {
           })}
         </div>}
         <p className="flex gap-2 text-[11px] text-white/35 mt-6 leading-relaxed"><Clock3 className="w-4 h-4 shrink-0"/>
-          Les crypto proviennent de CoinGecko. Les actions utilisent un flux public non officiel susceptible d'être différé ou indisponible.
+          Les crypto proviennent de CoinGecko. Les actions utilisent un flux public non officiel susceptible d’être différé ou indisponible.
         </p>
         <AssetDialog open={dialog} onClose={() => setDialog(false)} onSave={save} initial={editing}
           defaultCategory={newCategory}

@@ -141,7 +141,7 @@ export default function AssetDialog({ open, onClose, onSave, initial, defaultCat
               <label htmlFor="holding-fallback" className="text-xs text-white/60">Valeur de secours en € (facultatif)</label>
               <input id="holding-fallback" className={textInput} type="number" min="0" step="0.01" inputMode="decimal"
                 value={form.value} onChange={e => setForm(f => ({ ...f, value:e.target.value }))} placeholder="0" />
-              <p className="text-[11px] text-white/35">Affichée si aucun prix n'a jamais pu être récupéré. Les cours des actions peuvent être différés.</p>
+              <p className="text-[11px] text-white/35">Affichée si aucun prix n’a jamais pu être récupéré. Les cours des actions peuvent être différés.</p>
             </div>
           </> : (
             <div className="space-y-2">

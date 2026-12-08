@@ -13,7 +13,7 @@ export default function LiabilitiesPage() {
     <>
       <Header title="Dettes" />
       <main className="w-full max-w-5xl mx-auto px-4 sm:px-7 lg:px-10 pt-5 pb-32 md:pb-12">
-        <Link href="/" className="text-xs text-white/45 hover:text-white flex items-center gap-2 mb-7"><ArrowLeft className="w-4 h-4" /> Retour à l'accueil</Link>
+        <Link href="/" className="text-xs text-white/45 hover:text-white flex items-center gap-2 mb-7"><ArrowLeft className="w-4 h-4" /> Retour à l’accueil</Link>
         <p className="text-[11px] uppercase tracking-[0.2em] text-white/35 mb-2">Engagements</p>
         <h1 className="text-3xl sm:text-4xl font-semibold tracking-[-0.06em] mb-7">Mes dettes<span className="text-emerald-400">.</span></h1>
         <div className="finance-surface p-6 sm:p-8 mb-6">
