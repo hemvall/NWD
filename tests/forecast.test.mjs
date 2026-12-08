@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DEFAULT_FORECAST, projectForecast, suggestMonthlyContribution } from '../lib/forecast.ts'
+import { DEFAULT_FORECAST, projectForecast, suggestMonthlyContribution, forecastTimeline } from '../lib/forecast.ts'
 
 const zero = { netWorth: 0, stocks:0, crypto:0, cash:0 }
 test('no saving and zero returns preserves starting wealth', () => {
@@ -36,4 +36,31 @@ test('required savings solver finds 10000 EUR within one year', () => {
     stocksReturnPct:0,cryptoReturnPct:0,cashReturnPct:0}
   const monthly=suggestMonthlyContribution(zero,s,10000)
   assert.ok(monthly !== null && monthly >= 833 && monthly <= 834)
+})
+
+test('the 12-month view shows each month including today', () => {
+  const simulation = projectForecast(zero, {
+    ...DEFAULT_FORECAST, savingsMonthly: 100, stocksSharePct: 0, cryptoSharePct: 0,
+    cashSharePct: 100, stocksReturnPct: 0, cryptoReturnPct: 0, cashReturnPct: 0,
+    horizonYears: 10,
+  }, 'central', new Date('2026-12-01'))
+  const months = forecastTimeline(simulation, 'monthly', 12)
+  assert.equal(months.length, 13)
+  assert.equal(months[0].month, 0)
+  assert.equal(months.at(-1).month, 12)
+  assert.equal(months.at(-1).nominal, 1200)
+})
+test('yearly view uses exactly the same projection at month 12 and beyond', () => {
+  const simulation = projectForecast(zero, {
+    ...DEFAULT_FORECAST, savingsMonthly: 100, stocksSharePct: 0, cryptoSharePct: 0,
+    cashSharePct: 100, stocksReturnPct: 0, cryptoReturnPct: 0, cashReturnPct: 0,
+    horizonYears: 10,
+  }, 'central', new Date('2026-12-01'))
+  const yearly = forecastTimeline(simulation, 'yearly', 10)
+  const monthly = forecastTimeline(simulation, 'monthly', 24)
+  assert.equal(yearly.length, 11)
+  assert.equal(yearly[1].month, 12)
+  assert.equal(yearly[1].nominal, monthly[12].nominal)
+  assert.equal(yearly[2].nominal, monthly[24].nominal)
+  assert.equal(yearly[10].nominal, 12000)
 })

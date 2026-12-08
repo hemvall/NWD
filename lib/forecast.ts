@@ -208,3 +208,18 @@ export function suggestMonthlyContribution(initial: ForecastStart, s: ForecastSe
   }
   return Math.ceil(high)
 }
+
+/**
+ * Return every month or every full 12-month interval from the same
+ * simulation. Both views share identical savings, return and debt
+ * assumptions; switching scale never changes the financial result.
+ */
+export function forecastTimeline(
+  result: ForecastResult,
+  unit: 'monthly' | 'yearly',
+  periods: number,
+): ForecastPoint[] {
+  const step = unit === 'monthly' ? 1 : 12
+  const maxPeriods = Math.min(Math.max(0, Math.floor(periods)), Math.floor((result.points.length - 1) / step))
+  return Array.from({ length: maxPeriods + 1 }, (_, index) => result.points[index * step])
+}
