@@ -84,8 +84,7 @@ export default function AssetsPage() {
     } catch (e) { setMutationError(e instanceof Error ? e.message : 'Suppression impossible') }
     finally { setDeleting(false) }
   }
-  const allocationsAvailable = Object.fromEntries(CATEGORY_ORDER.map(c => [c,categories[c].remainder]))
-    as Record<AssetCategory,number>
+  const allocationsAvailable = Object.fromEntries(CATEGORY_ORDER.map(c => [c,categories[c].remainder])) as Record<AssetCategory,number>
 
   return (
     <>
