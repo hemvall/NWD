@@ -5,6 +5,7 @@ import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
 import { BarChart3, House, Layers3, LogOut, Settings2, Wallet } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
+import NavPending from './NavPending'
 
 const NAV = [
   { href: '/', label: 'Accueil', icon: House },
@@ -32,15 +33,15 @@ export default function Sidebar() {
         {NAV.map(({ href, label, icon: Icon }) => {
           const selected = href === '/' ? pathname === '/' : pathname.startsWith(href)
           return <Link key={href} href={href} aria-current={selected ? 'page' : undefined}
-            className={'flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors ' + (selected ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
-            <Icon className="w-[19px] h-[19px]" />{label}
+            className={'relative flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors ' + (selected ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
+            <Icon className="w-[19px] h-[19px]" />{label}<NavPending />
           </Link>
         })}
       </nav>
       <div className="mt-8 border-t border-white/[0.07] pt-5">
         <Link href="/liabilities" aria-current={pathname === '/liabilities' ? 'page' : undefined}
-          className={'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition-colors ' + (pathname === '/liabilities' ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
-          <Wallet className="w-[19px] h-[19px]" /> Dettes
+          className={'relative flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition-colors ' + (pathname === '/liabilities' ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
+          <Wallet className="w-[19px] h-[19px]" /> Dettes<NavPending />
         </Link>
       </div>
       <button type="button" onClick={signOut} className="mt-auto flex items-center gap-3 px-4 py-3 text-sm text-white/35 hover:text-white transition-colors text-left">

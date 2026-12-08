@@ -24,7 +24,7 @@ export default function MetricCard({ title, value, values, icon: Icon, href, col
     <motion.div
       initial={reducedMotion ? false : { opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.45 }}
+      transition={{ duration: 0.32, ease: [0.2, 0.8, 0.2, 1] }}
       className="min-w-0"
     >
       <Link href={href} className="metric-surface group block relative min-h-[150px] sm:min-h-[168px] p-5 sm:p-6 overflow-hidden focus-visible:outline focus-visible:outline-2 focus-visible:outline-emerald-400" aria-label={title + ', ' + formatCurrency(value) + ', consulter le détail'}>
@@ -41,7 +41,7 @@ export default function MetricCard({ title, value, values, icon: Icon, href, col
         </div>
         <div className="relative z-10 mt-6 max-w-[65%]">
           <div className="text-[clamp(1.45rem,3vw,2.2rem)] tracking-[-0.045em] font-semibold tabular-nums text-white whitespace-nowrap">
-            {loading ? '—' : formatCurrency(value)}
+            {loading ? <span className="nwd-skeleton inline-block align-middle w-28 max-w-full h-9 rounded-xl" role="status" aria-label="Chargement du montant" /> : formatCurrency(value)}
           </div>
           <p className="text-[10px] sm:text-xs text-white/30 mt-1.5">{note || 'Valeur déclarée'}</p>
         </div>
