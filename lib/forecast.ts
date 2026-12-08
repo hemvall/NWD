@@ -179,7 +179,27 @@ export function suggestMonthlyContribution(initial: ForecastStart, s: ForecastSe
   if (target <= initial.netWorth) return 0
   let low = 0
   let high = 20000
-  const end = (amount: number) => projectForecast(initial, { ...s, savingsMonthly: amount }).final.nominal
+  const rates = scenarioReturns(s, 'central')
+  const shares = normalizedShares(s)
+  const otherNet = initial.netWorth - Math.max(0, initial.stocks) - Math.max(0, initial.crypto) - Math.max(0, initial.cash)
+  // Run a numerical end-value calculation without allocating hundreds of
+  // monthly chart labels per trial. This stays responsive on mobile sliders.
+  const end = (amount: number) => {
+    let stocks = Math.max(0, initial.stocks)
+    let crypto = Math.max(0, initial.crypto)
+    let cash = Math.max(0, initial.cash)
+    for (let month = 1; month <= s.horizonYears * 12; month++) {
+      const years = month / 12
+      const income = s.salaryMonthly * Math.pow(1 + s.salaryGrowthPct / 100, years)
+      const expenses = s.expensesMonthly * Math.pow(1 + s.expenseGrowthPct / 100, years)
+      const desired = amount * Math.pow(1 + s.savingsGrowthPct / 100, years)
+      const contribution = Math.min(desired, s.salaryMonthly > 0 ? Math.max(0, income - expenses) : desired)
+      stocks = stocks * (1 + rates.stocks) + contribution * shares.stocks
+      crypto = crypto * (1 + rates.crypto) + contribution * shares.crypto
+      cash = cash * (1 + rates.cash) + contribution * shares.cash
+    }
+    return stocks + crypto + cash + otherNet
+  }
   if (end(high) < target) return null
   for (let i=0; i<27; i++) {
     const mid = (low + high) / 2
