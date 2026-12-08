@@ -6,25 +6,24 @@ import './globals.css'
 const geist = Geist({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'Net Worth Dashboard',
-  description: 'Track your assets, liabilities and net worth over time.',
+  title: 'NWD — Mon patrimoine',
+  description: 'Suivez votre patrimoine, votre épargne, vos actions et vos cryptomonnaies.',
+  appleWebApp: { capable: true, title: 'NWD', statusBarStyle: 'black-translucent' },
 }
 
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: '#08090b',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
-      <head>
-          <link rel="apple-touch-icon" href="%PUBLIC_URL%/apple-touch-icon.png"></link>
-          <meta name="apple-mobile-web-app-title" content="NWD"></meta>
-      </head>
-      
+    <html lang="fr" suppressHydrationWarning>
+      <head><link rel="apple-touch-icon" href="/apple-touch-icon.png" /></head>
       <body className={geist.className}>
-        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+        <ThemeProvider attribute="class" forcedTheme="dark" enableSystem={false}>
           {children}
         </ThemeProvider>
       </body>

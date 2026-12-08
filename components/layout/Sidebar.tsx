@@ -1,82 +1,50 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
-import {
-  LayoutDashboard,
-  TrendingUp,
-  TrendingDown,
-  Settings,
-  LogOut,
-} from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { usePathname, useRouter } from 'next/navigation'
+import { BarChart3, House, Layers3, LogOut, Settings2, Wallet } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
-import { Button } from '@/components/ui/button'
 
-const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/assets', label: 'Assets', icon: TrendingUp },
-  { href: '/liabilities', label: 'Liabilities', icon: TrendingDown },
-  { href: '/settings', label: 'Settings', icon: Settings },
+const NAV = [
+  { href: '/', label: 'Accueil', icon: House },
+  { href: '/assets', label: 'Portefeuilles', icon: Layers3 },
+  { href: '/analyses', label: 'Analyses', icon: BarChart3 },
+  { href: '/settings', label: 'Paramètres', icon: Settings2 },
 ]
 
 export default function Sidebar() {
   const pathname = usePathname()
   const router = useRouter()
-  const supabase = createClient()
-
-  async function handleSignOut() {
-    await supabase.auth.signOut()
+  async function signOut() {
+    await createClient().auth.signOut()
     router.push('/login')
     router.refresh()
   }
-
   return (
-    <aside className="hidden md:flex flex-col w-60 min-h-screen bg-white dark:bg-[#060e20] border-r border-slate-200 dark:border-slate-700/50 shrink-0">
-      {/* Logo */}
-      <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-200 dark:border-slate-700/50">
-        <div className="flex items-center justify-center w-8 h-8 rounded-lg bg-emerald-500">
-          <svg className="w-4.5 h-4.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-          </svg>
-        </div>
-        <span className="font-semibold text-slate-900 dark:text-white text-sm">Net Worth</span>
-      </div>
-
-      {/* Nav */}
-      <nav className="flex-1 px-3 py-4 space-y-0.5">
-        {navItems.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                'flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors',
-                active
-                  ? 'bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-400'
-                  : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-white/5 hover:text-slate-900 dark:hover:text-white'
-              )}
-            >
-              <Icon className={cn('h-4.5 w-4.5', active ? 'text-emerald-600 dark:text-emerald-400' : '')} />
-              {label}
-            </Link>
-          )
+    <aside className="hidden lg:flex flex-col w-[240px] shrink-0 sticky top-0 h-screen bg-[#0a0b0d] border-r border-white/[0.065] p-5">
+      <Link href="/" className="flex items-center gap-3 px-2 py-4 mb-10">
+        <div className="w-10 h-10 rounded-[14px] bg-white text-black text-lg font-black flex items-center justify-center">N</div>
+        <div><p className="font-black text-xl tracking-[-0.065em]">NWD<span className="text-emerald-400">.</span></p><p className="text-[10px] tracking-[0.12em] uppercase text-white/30">Finance personnelle</p></div>
+      </Link>
+      <p className="uppercase tracking-[0.2em] text-[10px] text-white/25 px-3 mb-4">Navigation</p>
+      <nav className="space-y-1">
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const selected = href === '/' ? pathname === '/' : pathname.startsWith(href)
+          return <Link key={href} href={href} aria-current={selected ? 'page' : undefined}
+            className={'flex items-center gap-3 px-4 py-3.5 rounded-2xl text-sm font-medium transition-colors ' + (selected ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
+            <Icon className="w-[19px] h-[19px]" />{label}
+          </Link>
         })}
       </nav>
-
-      {/* Sign out */}
-      <div className="px-3 py-4 border-t border-slate-200 dark:border-slate-700/50">
-        <Button
-          variant="ghost"
-          className="w-full justify-start text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/20"
-          onClick={handleSignOut}
-        >
-          <LogOut className="h-4 w-4 mr-3" />
-          Sign out
-        </Button>
+      <div className="mt-8 border-t border-white/[0.07] pt-5">
+        <Link href="/liabilities" aria-current={pathname === '/liabilities' ? 'page' : undefined}
+          className={'flex items-center gap-3 rounded-2xl px-4 py-3 text-sm transition-colors ' + (pathname === '/liabilities' ? 'bg-white text-black' : 'text-white/45 hover:text-white hover:bg-white/[0.055]')}>
+          <Wallet className="w-[19px] h-[19px]" /> Dettes
+        </Link>
       </div>
+      <button type="button" onClick={signOut} className="mt-auto flex items-center gap-3 px-4 py-3 text-sm text-white/35 hover:text-white transition-colors text-left">
+        <LogOut className="w-[18px] h-[18px]" /> Déconnexion
+      </button>
     </aside>
   )
 }

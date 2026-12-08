@@ -2,41 +2,33 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { LayoutDashboard, TrendingUp, TrendingDown, Settings } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { BarChart3, House, Layers3, Settings2 } from 'lucide-react'
+import { motion, useReducedMotion } from 'framer-motion'
 
-const navItems = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/assets', label: 'Assets', icon: TrendingUp },
-  { href: '/liabilities', label: 'Debts', icon: TrendingDown },
-  { href: '/settings', label: 'Settings', icon: Settings },
+const NAV = [
+  { href: '/', label: 'Accueil', icon: House },
+  { href: '/assets', label: 'Placements', icon: Layers3 },
+  { href: '/analyses', label: 'Analyses', icon: BarChart3 },
+  { href: '/settings', label: 'Réglages', icon: Settings2 },
 ]
 
 export default function MobileNav() {
   const pathname = usePathname()
-
+  const reducedMotion = useReducedMotion()
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white dark:bg-[#060e20] border-t border-slate-200 dark:border-slate-700/50">
-      <div className="flex items-center justify-around px-2 py-1 safe-area-bottom">
-        {navItems.map(({ href, label, icon: Icon }) => {
-          const active = pathname === href
-          return (
-            <Link
-              key={href}
-              href={href}
-              className={cn(
-                'flex flex-col items-center gap-0.5 px-3 py-2 rounded-lg transition-colors min-w-0',
-                active
-                  ? 'text-emerald-600 dark:text-emerald-400'
-                  : 'text-slate-500 dark:text-slate-500'
-              )}
-            >
-              <Icon className="h-5 w-5 shrink-0" />
-              <span className="text-[10px] font-medium truncate">{label}</span>
-            </Link>
-          )
+    <div className="lg:hidden fixed z-50 bottom-0 inset-x-0 pointer-events-none px-3 pb-[max(14px,env(safe-area-inset-bottom))]">
+      <nav aria-label="Navigation principale" className="mobile-dock max-w-[500px] mx-auto flex items-center p-1.5 gap-1 pointer-events-auto">
+        {NAV.map(({ href, label, icon: Icon }) => {
+          const active = href === '/' ? pathname === '/' : pathname.startsWith(href)
+          return <Link key={href} href={href} aria-label={label} aria-current={active ? 'page' : undefined}
+            className={'relative flex items-center justify-center gap-2 rounded-full min-w-0 min-h-[50px] px-1.5 flex-1 text-[12px] font-semibold transition-colors ' + (active ? 'text-black' : 'text-white/45 hover:text-white')}>
+            {active && <motion.span layoutId="active-dock" transition={reducedMotion ? { duration: 0 } : { type: 'spring', stiffness: 400, damping: 35 }}
+              className="absolute inset-0 rounded-full bg-white" />}
+            <Icon className="w-[20px] h-[20px] shrink-0 relative z-10" strokeWidth={active ? 2.7 : 2} />
+            {active && <span className="relative z-10 hidden min-[390px]:inline truncate">{label}</span>}
+          </Link>
         })}
-      </div>
-    </nav>
+      </nav>
+    </div>
   )
 }
