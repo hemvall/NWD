@@ -6,7 +6,7 @@ import './globals.css'
 const geist = Geist({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'NWD',
+  title: 'Net Worth Dashboard',
   description: 'Track your assets, liabilities and net worth over time.',
 }
 
