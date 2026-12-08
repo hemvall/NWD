@@ -1,34 +1,44 @@
-# NWD — Personal finance
+# NWD — suivi de patrimoine
 
-NWD is a mobile-first personal finance tracker built with Next.js, Recharts, Framer Motion and Supabase. It tracks **assets, liabilities, net worth and historical snapshots**.
+Next.js · Supabase · Recharts · Framer Motion
 
-## Main screens
+## Montants historiques et positions détaillées
 
-- **Home** (`/`): net worth, grouped market/savings totals, historical sparklines and a net-worth chart.
-- **Portfolios** (`/assets`): one record per holding (ETF, stock, crypto, savings account, etc.), with name, category, euro valuation and optional details. Filter, search, expand, edit or remove a holding.
-- **Analysis** (`/analyses`): net-worth history, historical comparisons, monthly savings, portfolio allocation and projections.
-- **Debts** (`/liabilities`): liabilities and editing.
-- **Settings** (`/settings`): goals, export and account management.
+Les relevés historiques existants restent la **référence de patrimoine**. Il n'y a **aucune migration automatique** de montants vers des positions fictives. Les actifs historiques apparaissent dans chaque catégorie en tant que « Montant à répartir ».
 
-## Important data behavior
+1. Ouvrir **Portefeuilles** et toucher « Répartir » depuis Bourse, Crypto ou Épargne.
+2. Ajouter un nom et, si la catégorie le permet, un ticker et une quantité (par exemple BTC, SOL, NVDA, GOOG ou GOOGL).
+3. Dans « Montant déjà comptabilisé », indiquer la part issue du relevé historique, par exemple 500 € provenant des 4 200 € de crypto historiques. À 0 €, la position est traitée comme un apport supplémentaire.
+4. Le total est calculé ainsi : **base du dernier relevé manuel - sommes allouées + valeur actuelle de toutes les positions**. Les dettes sont ensuite déduites.
 
-Values are **entered manually**; NWD does not claim to fetch live broker or crypto prices. Sparklines for portfolio categories show actual saved net-worth snapshots only when historical category detail exists. No synthetic price history is generated.
+Exemple : patrimoine historique 19 310 €, allocation crypto de 2 000 €, valeur actuelle de la position crypto 2 500 € → patrimoine actuel 19 810 € (à dettes égales).
 
-The existing Supabase `assets`, `liabilities` and `net_worth_snapshots` tables are reused without a schema migration. To describe a holding, create a separate asset record for each instrument and use its optional notes field for the ticker, quantity, broker or account name. When there are no live asset rows, historical category totals may be shown as the last recorded snapshot.
+## Cours de marché
 
-## Run locally
+- **Crypto :** CoinGecko /simple/price (BTC, SOL, ETH, XRP, ADA, DOGE, AVAX, LINK, DOT, LTC, UNI, BNB). Option : variable serveur `COINGECKO_DEMO_API_KEY` pour relever les limites du plan gratuit.
+- **Actions et ETF :** source Yahoo Finance Chart publique mais **non officielle**, sujette à limitations et pannes. Le symbol doit être celui de l'actif coté (ex. NVDA, GOOG, AAPL, VWCE.DE). Les informations peuvent être différées ou refusées.
+- **Conversion USD/EUR :** Frankfurter v2 (taux de référence différés).
+- La route serveur `/api/market-quotes` effectue les requêtes, limite à 25 symboles par appel et garde les réponses en cache.
+- Les cotations reviennent généralement dans les 15 minutes en usage normal, ou par « Actualiser ». L'interface affiche la date du cours. Si une source échoue, elle conserve le dernier cours connu ou le montant saisi/initial, **sans inventer de prix**.
+- Aucune connexion au compte-titres ou exchange ; c'est un suivi déclaratif, pas un service de courtage.
+
+## Snapshots Supabase
+
+À l'ouverture de l'application par un utilisateur authentifié, une sauvegarde **automatique au maximum une fois par jour** enregistre le total du patrimoine et sa répartition si les prix nécessaires sont disponibles et récents. Un relevé manuel du jour est toujours prioritaire. Les snapshots automatiques sont distingués des relevés manuels (`is_automatic`) et ne deviennent jamais la nouvelle base historique des allocations ; cela empêche de compter plusieurs fois les hausses/baisse de marché.
+
+**Important :** le suivi quotidien fonctionne **à la visite**. L'application ne déclenche pas de tâche programmée lorsque personne ne l'ouvre.
+
+## Installation
 
 ```bash
 npm ci
 npm run dev
-```
-
-Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in your local environment. Never commit secrets.
-
-## Quality checks
-
-```bash
+npm run test:portfolio
 npx tsc --noEmit
 npm run lint
 npm run build
 ```
+
+Variables côté Vercel : `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` et, facultativement, `COINGECKO_DEMO_API_KEY`. Ne pas committer de clés secrètes.
+
+Migration déjà appliquée à Supabase : colonnes de marché et d'allocation dans `assets`, drapeau `is_automatic` dans `net_worth_snapshots`. Les anciens relevés n'ont pas été modifiés.

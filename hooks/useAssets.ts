@@ -27,6 +27,10 @@ export function useAssets() {
       category: form.category,
       value: parseFloat(form.value),
       notes: form.notes || null,
+      pricing_mode: form.pricing_mode ?? 'manual',
+      symbol: form.pricing_mode === 'market' ? form.symbol?.trim().toUpperCase() ?? null : null,
+      quantity: form.pricing_mode === 'market' ? Number(form.quantity ?? 0) : null,
+      allocated_value: Math.max(0, Number(form.allocated_value ?? 0)),
     })
     if (error) throw error
     await mutate()
@@ -39,6 +43,16 @@ export function useAssets() {
     if (form.category !== undefined) payload.category = form.category
     if (form.value !== undefined) payload.value = parseFloat(form.value)
     if (form.notes !== undefined) payload.notes = form.notes || null
+    if (form.pricing_mode !== undefined) payload.pricing_mode = form.pricing_mode
+    if (form.symbol !== undefined) payload.symbol = form.symbol.trim().toUpperCase() || null
+    if (form.quantity !== undefined) payload.quantity = form.quantity ? Number(form.quantity) : null
+    if (form.allocated_value !== undefined) payload.allocated_value = Number(form.allocated_value) || 0
+    if (form.pricing_mode === 'manual') {
+      payload.symbol = null
+      payload.quantity = null
+      payload.price_eur = null
+      payload.quote_updated_at = null
+    }
     const { error } = await supabase.from('assets').update(payload).eq('id', id)
     if (error) throw error
     await mutate()

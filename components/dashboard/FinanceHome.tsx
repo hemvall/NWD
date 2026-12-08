@@ -7,42 +7,27 @@ import Header from '@/components/layout/Header'
 import MetricCard from '@/components/dashboard/MetricCard'
 import WealthEvolution from '@/components/dashboard/WealthEvolution'
 import Sparkline from '@/components/dashboard/Sparkline'
-import { useAssets } from '@/hooks/useAssets'
-import { useLiabilities } from '@/hooks/useLiabilities'
-import { useSnapshots } from '@/hooks/useSnapshots'
+import { usePortfolio } from '@/hooks/usePortfolio'
 import { formatCurrency } from '@/lib/utils'
-import type { AssetCategory, AssetDetails } from '@/lib/types'
-
-function valueFromHistory(details: AssetDetails | null | undefined, field: keyof AssetDetails): number | undefined {
-  return typeof details?.[field] === 'number' ? details[field] : undefined
-}
+import type { AssetDetails } from '@/lib/types'
 
 export default function FinanceHome() {
-  const { assets, totalAssets, isLoading: assetsLoading } = useAssets()
-  const { liabilities, totalLiabilities, isLoading: liabilitiesLoading } = useLiabilities()
-  const { snapshots, isLoading: snapshotsLoading } = useSnapshots()
+  const portfolio = usePortfolio()
+  const { snapshots, categories, liabilities, netWorth, anchor, isLoading: loading } = portfolio
   const reducedMotion = useReducedMotion()
-  const latest = snapshots[snapshots.length - 1]
-  const hasLiveEntries = assets.length > 0 || liabilities.length > 0
-  const netWorth = hasLiveEntries ? totalAssets - totalLiabilities : latest?.net_worth ?? 0
-  const netLabel = hasLiveEntries ? 'Valeur de vos placements, moins vos dettes' : latest ? 'Dernier relevé du ' + new Date(latest.snapshot_date + 'T12:00:00').toLocaleDateString('fr-FR') : 'Commencez par ajouter vos placements'
+  const netLabel = anchor
+    ? 'Base historique du ' + new Date(anchor.snapshot_date + 'T12:00:00').toLocaleDateString('fr-FR') + ' · mise à jour des positions'
+    : 'Votre patrimoine calculé à partir de vos positions'
 
-  const categoryTotal = (category: AssetCategory, historyField: keyof AssetDetails) => {
-    if (assets.length) return assets.filter(a => a.category === category).reduce((sum, a) => sum + a.value, 0)
-    return valueFromHistory(latest?.asset_details, historyField) ?? 0
-  }
-  const bourse = categoryTotal('stocks', 'cto')
-  const crypto = categoryTotal('crypto', 'cryptos')
-  const epargne = categoryTotal('cash', 'livrets')
-  const liabilitiesValue = hasLiveEntries ? totalLiabilities : latest?.total_liabilities ?? 0
-
+  const bourse = categories.stocks.total
+  const crypto = categories.crypto.total
+  const epargne = categories.cash.total
+  const liabilitiesValue = liabilities
   const history = (field: keyof AssetDetails) => snapshots.flatMap(s => {
-    const value = valueFromHistory(s.asset_details, field)
-    return value === undefined ? [] : [value]
+    const value = s.asset_details?.[field]
+    return typeof value === 'number' ? [value] : []
   })
-
-  const loading = assetsLoading || liabilitiesLoading || snapshotsLoading
-  const disclaimer = 'Valeurs saisies manuellement · Pas de cours en temps réel'
+  const disclaimer = 'Crypto : CoinGecko · Actions : Yahoo non officiel (cours différés possibles) · FX : Frankfurter'
 
   return (
     <>
@@ -86,16 +71,16 @@ export default function FinanceHome() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
           <MetricCard title="Bourse & ETF" icon={TrendingUp} value={bourse} values={history('cto')} color="#38d998"
-            href="/assets?category=stocks" note={assets.length ? 'Positions enregistrées' : 'Dernier relevé disponible'} loading={loading} />
+            href="/assets?category=stocks" note={categories.stocks.allocated > 0 ? 'Portefeuille détaillé + solde restant' : 'Montant du patrimoine existant'} loading={loading} />
           <MetricCard title="Crypto" icon={Bitcoin} value={crypto} values={history('cryptos')} color="#9680ed"
-            href="/assets?category=crypto" note={assets.length ? 'Positions enregistrées' : 'Dernier relevé disponible'} loading={loading} />
+            href="/assets?category=crypto" note={categories.crypto.allocated > 0 ? 'Positions + solde restant' : 'Montant du patrimoine existant'} loading={loading} />
           <MetricCard title="Épargne" icon={Landmark} value={epargne} values={history('livrets')} color="#47c8d6"
-            href="/assets?category=cash" note={assets.length ? 'Comptes & livrets' : 'Dernier relevé disponible'} loading={loading} />
+            href="/assets?category=cash" note={categories.cash.allocated > 0 ? 'Comptes détaillés + solde restant' : 'Montant du patrimoine existant'} loading={loading} />
           <MetricCard title="Dettes" icon={ArrowDownRight} value={liabilitiesValue} values={snapshots.map(s => s.total_liabilities)}
             color="#d47a94" href="/liabilities" note="Crédits et autres engagements" loading={loading} />
         </div>
 
-        {!loading && assets.length === 0 && (
+        {!loading && portfolio.positions.length === 0 && (
           <div className="flex items-start gap-3 rounded-2xl border border-white/10 bg-white/[0.03] px-4 py-4 mt-4">
             <Layers3 className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
             <p className="text-xs leading-relaxed text-white/50">Vos anciens relevés sont conservés. <Link className="text-white underline underline-offset-2" href="/assets">Ajoutez vos lignes de portefeuille</Link> pour suivre séparément ETF, actions, cryptomonnaies et livrets.</p>
@@ -103,7 +88,7 @@ export default function FinanceHome() {
         )}
 
         <div className="mt-7">
-          <WealthEvolution snapshots={snapshots} isLoading={snapshotsLoading} />
+          <WealthEvolution snapshots={snapshots} isLoading={portfolio.snapshotsLoading} />
         </div>
         <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-2 mt-5 px-1">
           <p className="text-[11px] text-white/30">{disclaimer}</p>
