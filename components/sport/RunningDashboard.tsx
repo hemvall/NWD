@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
   Activity, CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight,
@@ -20,6 +20,17 @@ const TABS: Array<{ value: View; label: string; icon: typeof Activity }> = [
   { value: 'results', label: 'Bilan', icon: TrendingUp },
 ]
 
+function subscribeToToday(listener: () => void) {
+  window.addEventListener('focus', listener)
+  document.addEventListener('visibilitychange', listener)
+  const interval = window.setInterval(listener, 60_000)
+  return () => {
+    window.removeEventListener('focus', listener)
+    document.removeEventListener('visibilitychange', listener)
+    window.clearInterval(interval)
+  }
+}
+function serverToday() { return '2026-12-14' }
 function localToday() {
   const d = new Date()
   const month = String(d.getMonth() + 1).padStart(2, '0')
@@ -91,14 +102,13 @@ function WorkoutCard({ session, progress, onOpen, compact = false }: {
 
 export default function RunningDashboard() {
   const { entries, error, isLoading, save } = useRunningProgress()
-  const [today, setToday] = useState('')
+  const today = useSyncExternalStore(subscribeToToday, localToday, serverToday)
   const [view, setView] = useState<View>('week')
   const [selectedWeek, setSelectedWeek] = useState<number | null>(null)
   const [expandedWeek, setExpandedWeek] = useState<number | null>(null)
   const [edited, setEdited] = useState<TrainingSession | null>(null)
   const reducedMotion = useReducedMotion()
 
-  useEffect(() => { setToday(localToday()) }, [])
   const activeWeek = selectedWeek ?? currentTrainingWeek(today || '2026-12-14')
   const week = TRAINING_WEEKS[activeWeek - 1]
   const byId = useMemo(() => Object.fromEntries(entries.map(item => [item.session_key, item])) as Record<string, RunningProgress>, [entries])
