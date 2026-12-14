@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import {
-  Activity, ArrowRight, CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight,
-  CircleDashed, Clock3, Flag, Footprints, Gauge, Route, ShieldCheck, Timer,
+  Activity, CalendarDays, Check, CheckCircle2, ChevronLeft, ChevronRight,
+  Clock3, Flag, Footprints, Gauge, Route, ShieldCheck, Timer,
   TrendingUp, Wind, Zap,
 } from 'lucide-react'
 import Header from '@/components/layout/Header'
