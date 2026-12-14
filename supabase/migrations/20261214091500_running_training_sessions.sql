@@ -24,13 +24,23 @@ create table if not exists public.sport_running_sessions (
 alter table public.sport_running_sessions enable row level security;
 grant select, insert, update, delete on public.sport_running_sessions to authenticated;
 
-create policy "running_select_own" on public.sport_running_sessions
-  for select to authenticated using ((select auth.uid()) = user_id);
-create policy "running_insert_own" on public.sport_running_sessions
-  for insert to authenticated with check ((select auth.uid()) = user_id);
-create policy "running_update_own" on public.sport_running_sessions
-  for update to authenticated
-  using ((select auth.uid()) = user_id)
-  with check ((select auth.uid()) = user_id);
-create policy "running_delete_own" on public.sport_running_sessions
-  for delete to authenticated using ((select auth.uid()) = user_id);
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='sport_running_sessions' and policyname='running_select_own') then
+    create policy "running_select_own" on public.sport_running_sessions
+      for select to authenticated using ((select auth.uid()) = user_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='sport_running_sessions' and policyname='running_insert_own') then
+    create policy "running_insert_own" on public.sport_running_sessions
+      for insert to authenticated with check ((select auth.uid()) = user_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='sport_running_sessions' and policyname='running_update_own') then
+    create policy "running_update_own" on public.sport_running_sessions
+      for update to authenticated using ((select auth.uid()) = user_id)
+      with check ((select auth.uid()) = user_id);
+  end if;
+  if not exists (select 1 from pg_policies where schemaname='public' and tablename='sport_running_sessions' and policyname='running_delete_own') then
+    create policy "running_delete_own" on public.sport_running_sessions
+      for delete to authenticated using ((select auth.uid()) = user_id);
+  end if;
+end $$;
