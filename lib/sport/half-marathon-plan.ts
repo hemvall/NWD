@@ -66,10 +66,13 @@ export const TRAINING_WEEKS: TrainingWeek[] = WEEK_DATA.map((w, index) => {
   const week = index + 1
   const raceWeek = week === 16
   const testWeek = week === 14
+  // Week 1: the easy run was completed on Monday, so intervals shift to Wednesday.
+  const intervalDayOffset = week === 1 ? 2 : 1
+  const easyDayOffset = week === 1 ? 0 : 3
   const intervals: TrainingSession = {
     id: 'w' + week + '-intervals',
     week,
-    date: isoDate(week, 1),
+    date: isoDate(week, intervalDayOffset),
     kind: 'intervals',
     title: w.intervals,
     details: '2 km d’échauffement et gammes, puis ' + w.intervals + ' à ' + w.intervalPace + ' avec ' + w.recovery + ' de récupération. Terminer par ~1,5 km faciles. Distance totale indicative.',
@@ -80,7 +83,7 @@ export const TRAINING_WEEKS: TrainingWeek[] = WEEK_DATA.map((w, index) => {
   const easy: TrainingSession = {
     id: 'w' + week + '-easy',
     week,
-    date: isoDate(week, 3),
+    date: isoDate(week, easyDayOffset),
     kind: 'easy',
     title: 'Footing facile',
     details: w.easyKm + ' km à une allure permettant de parler sans être essoufflé. Ralentis si nécessaire.',
@@ -97,7 +100,7 @@ export const TRAINING_WEEKS: TrainingWeek[] = WEEK_DATA.map((w, index) => {
     pace: raceWeek ? '4:44/km (A) · 4:58/km (B)' : testWeek ? 'Objectif test ~4:30–4:33/km' : '5:45–6:25/km hors blocs',
     distanceKm: w.longKm,
   }
-  const sessions = [intervals, easy, long]
+  const sessions = [intervals, easy, long].sort((a, b) => a.date.localeCompare(b.date))
   return { number: week, phase: w.phase, startDate: isoDate(week, 0), sessions, totalKm: sessions.reduce((sum, s) => sum + s.distanceKm, 0), note: w.note }
 })
 
