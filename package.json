@@ -9,7 +9,8 @@
     "lint": "eslint",
     "test:portfolio": "node --experimental-strip-types --test tests/portfolio.test.mjs",
     "test:instruments": "node --experimental-strip-types --test tests/instrument-catalog.test.mjs",
-    "test:forecast": "node --experimental-strip-types --test tests/forecast.test.mjs"
+    "test:forecast": "node --experimental-strip-types --test tests/forecast.test.mjs",
+    "test:sport": "node --experimental-strip-types --test tests/sport-plan.test.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.8.0",
