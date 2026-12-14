@@ -1,0 +1,24 @@
+import { ImageResponse } from 'next/og'
+
+// Use the original NWD icon and scale it to standard PWA icon resolutions.
+// Embedding the existing public logo avoids network fetches in the image renderer.
+const NWD_ICON = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAALQAAAC0CAMAAAAKE/YAAAABIFBMVEUHCAsLCxETFRsNExb7+vsXGyAUJSQUNCwURTfp6ekUOzEjJShFR0l1d3jGx8e2treWl5nZ2dlWV1qIiIkTUj0E6ok0NjmnqKkTWUETZ0dlZWcF+5YRhlY8PkETck0NJiAOIR4JSDIE9I0SelArLDBMTVADUzYLbUiOjpCdnqABm1w+QURdXWFsbnG+v8AONikNXUMGpGYE3ZEE4JFNUVNeYGJucHJ9gIGPkJGfoKKurrAHQy8McUwIhFMFm2cE240J/agSkFsvMTR8fYCvsLG/wcLOztDf3+Dv7vDw7/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAACv9OztAAAIcElEQVR42u2ciXabOBSGtRgnrgl4q504S5M0W/fOtJ22s+/L+7/QCG1IIEBGEknO0X+y2JjAx+W/VxKIABAVFRUVFRUVFRUVFRUVFRXlXRAjC2H5m77CuPgmKhZA+or8gnAIYLL7pENkDfplLQzDEqtk9Kcn4QGQS3ZG7oM+CHJiREb+ou0dGyITMPKJTAQDhxmFUUhmFEyPkdmXRaBWKoJDe6GGiV6bUXBBn8wUGg0gf35GA8qZGQ2O7Nqoc2Y0tJxsHZA4CWWQANVCZHNH5YdulcMzcls33EuoUeK5Q6Qij3Wxxss91NC/nc3AkttDqDvDjDHCPZjHjUrcXd01bC2YIURsmIq6DoAP0MZtSpxrdXOgMRtW0/E0ZD/48LrTyuMuJW6hbjaF4IRUxS92aYBeJWiDrhLuCdWpcS9o2GgKzGkVldDWVt6rSH4gY+Mr0CbgEruB2oAsSJ9IldyJ2JMfaOkIEzRqZU4qwBx1X4hxK9S4lz9qMW4hhiwVkUWcJfJ+VTTaktoZGrfiqv7ohObIAnRV6LD4PlxRcIbN24D+0BhjG+hGT1fDLJAp6eHh0dHR2dnzs6PD/f0C+ByXgr2LB3WrNXOdusIsiSnv2fOTk+eE94kGK8PkAG2nbug9hbkAPvnt5OR2tfcMmwRdoLEbM+m41cJMgnxEInxytP/uHDcIukDbMjdRJzXm1YrE+OTo4t0z3KLe0NjaGpqpVW6duQjzIUm69xdj3C7YGxruxGxMRQnNmFekVKz2KfG5BXNwaKM9FGZiDWLl1d457hbsD92PWTOH4g1ijKZC4Y+5N7TSN9WsYUnsxLwbNVbzEFfjTJDHuxL3g+5pjpI6EchPdg8y7Ht70YG6ZCbItkHWocHQ0KWhSRfIltdDmHfOxCo0Yx7vagpHZjN00wfVSDM/90MOAg26LW2H3HTWgFdoQL+689ACucVpwBt08Z4us4h0BzIMhqyiibfkB+iGRq3ILaNjAN0nfzAn0BcctLmmaHHexRJlPDzdwpfQfNPAChrZEoeZ81NyltB2zXjoatwKbfQ4qHWVuqD5lVUotyFOIwwNDXXbaMFizlcw2WIZYvvI+IWGIM03RPl1yQzGOdUC5Vn+V54dcEywzvL8bfYJiPHpx+xtRr62KFO0udtehZ7VBrYjqsm0NMqULToAc/o7E9AH9G3OoTGYsfVSNKooW/gPtgb9WuxI+gNMJxyaUU0QowY5e5sA3opm9P0c8vVV5dOgkV6I/XyR0Ff/cmj+WUqhwZizLbjZ+QnZiBeaJutBoAuYSqQT9uJzYQgMPvL1XnDohfgzE/RongwCPboCFWhuiJxB3wkcVtqFeaYy5EVCz+XW/hwGmtta+IBAs9Sbo6JqcwsTvWJZlvEjAtP/KD1LvfVMrJYOAl2ceD3Sa7b8lJhaMcGSQssaw9efiJuxYov5MNCjNwADBRrDuXiFwafyjKh/uK5Cy4I0SYJBX2vpcwpUeyDu2w0glt6Ua01LS89BLdLCOMH8QVpEPedJTRZFo4Bm4ZyTBhyVKTbaFv5gZDN5ZhTorXTOINBFpSgjjYVTiAdOlZW+Ly2dmiLNP5uFhj4QrdoBgCU05EVvKwrJSLSR/BxQ0ho0T4VNaOirrSC6VhJR9De+ipI9m4j4zsoKMa5C805LiPLBOsCpOM0i0SYJUiL9iqcbXzbNxYnPxCkwRDogtBbptMy0XIXGbClKebFb8oOYyjpigOYb2IQhJsE+lQm1FgaZyepMKt0L9vGSNyv8GKfXsmI3J+IyhDto8yehkZZrEpol3CznZZyfj+1Swap5+vWo9E4AZgWavN7UoEUHdMK7SqJNyTOl+Uiq0LloqcIwQ2GKtDCw2oBwaKWfxFoStdn/BxmgZZpMUCBmDRrzWqFCY9U0C2ngkZpplUhP5/LTi5ubi5tnPi/Y1KB1QhHpVGtTRHMjD6KE5htPJ7Jr+tPx8fHl8fFFyEgX1N/XoEvPbNSRcKFErXCTRZqmi2WmdAi+fVro+GVYaM3W39FEVNKT9pPAldJP0cpyRWuAPxDky6eXL/0i16Cx0jES0FulR1ro7/JUtECTeod/uaSR/iYwNKF+o5c8OermLQnkjSLr+zVCFzUaf/AFDTVmDH4X3SQxh1Da4Q1fJIreH/wCzKk2wDVCZ7SA+/N0FXotCgGC/JKisDVPRBlaeSVjUukuJ5VLHjmvKuDnX48L3fi0BhvFzgp9XcvriuQ46KIXqWjp17Pl7Mvss7zQtbhbEt3Jg4DLUgfbVBkavr+9/fH2B+AbWl77VO5EVHonD0CGOY5yxpu846PPg4H3Tl+7+9ZxdR88zEiHmDYQFrr79trDg+6++fPwIm1xw+qBQWMb5gcHbXVjMPg9QQ/QQe9lsvkDLnPcBg805XWbmFelRaEdLe8K97eHKcrIUO+gx1Tq35sxzpkJbg7uC4/QsrsU1NAumzVOfG2qHNBn2XCfIVsGmU595cy4ggyDhNo10uoDJAZzwIcRaA0aafYI5WgP29UDjZVRy0DMrpHG8unUYO23pyl6teeEMH+MCz8G6I4HEoGHRPQ2F9IKGviZC+hvAqcZ2jDZ0nFSK/A569T0aKSxSDuG2u9MWeUaTfPjlK7Qvqf3spqHLJ4B9U3sOFsddyMDh1QPDd04wRzsugvYiew6XR0rOdg8jX8n8rap2D5aLKxBt+3FakcqUTBmUBY9m6eaTS0jNELDgMwFNWtesA20YX/qkUDzHOwAXTBMbW3LDOtusPKw7y4YFv/oANvvFMqrF9qVjMGYAeD/0RNi2FuDMyvz5IeQvxEyYmHeiRzcL/Puzzbfe5hF5Xt0zKyZeXTMADxCZD7+emzIAbkHvlf3GICjoqKioqKioqKioqKioqKioqKi7lP/A3PYnn6HgBPkAAAAAElFTkSuQmCC'
+
+export const runtime = 'nodejs'
+
+export async function GET(_request: Request, context: { params: Promise<{ size: string }> }) {
+  const { size } = await context.params
+  const dimension = size === '192.png' ? 192 : size === '512.png' ? 512 : null
+  if (!dimension) return new Response('Not found', { status: 404 })
+
+  return new ImageResponse(
+    <div style={{ display: 'flex', width: '100%', height: '100%', backgroundColor: '#08090b' }}>
+      <img src={NWD_ICON} alt="NWD" width={dimension} height={dimension} />
+    </div>,
+    {
+      width: dimension,
+      height: dimension,
+      headers: { 'Cache-Control': 'public, max-age=86400' },
+    },
+  )
+}
