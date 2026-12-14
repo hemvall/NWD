@@ -39,7 +39,7 @@ const WEEK_DATA: Array<{
   longDescription: string
   note: string
 }> = [
-  { phase: 'Reprise', intervals: '6 × 400 m', intervalPace: '4:40–4:50/km', intervalKm: 6.9, recovery: '1:15 trot', easyKm: 7, longKm: 12, longDescription: '12 km en endurance facile.', note: 'Reprendre tranquillement après le 10 km.' },
+  { phase: 'Reprise', intervals: '8 × 400 m', intervalPace: '4:35–4:45/km', intervalKm: 8.0, recovery: '1:15 trot', easyKm: 7, longKm: 12, longDescription: '12 km en endurance facile.', note: 'Fractionné légèrement renforcé mercredi ; reste à l’aise sur les répétitions. Si fatigue résiduelle du 10 km, limite à 6 répétitions.' },
   { phase: 'Base', intervals: '5 × 800 m', intervalPace: '4:40–4:45/km', intervalKm: 8.5, recovery: '2:00 trot', easyKm: 8, longKm: 13, longDescription: '13 km en endurance facile.', note: 'Régularité avant vitesse.' },
   { phase: 'Base', intervals: '3 × 1 500 m', intervalPace: '4:55–5:00/km', intervalKm: 8.7, recovery: '2:30 trot', easyKm: 8, longKm: 14, longDescription: '14 km faciles. Les 2 derniers km vers 5:20/km seulement si très à l’aise.', note: 'Premiers blocs d’endurance soutenue.' },
   { phase: 'Allégée', intervals: '6 × 400 m souples', intervalPace: '4:35–4:45/km', intervalKm: 6.9, recovery: '1:15 trot', easyKm: 7, longKm: 11, longDescription: '11 km faciles, sans accélération.', note: 'Semaine allégée : priorité à la récupération.' },
