@@ -51,3 +51,7 @@ Migration déjà appliquée à Supabase : colonnes de marché et d'allocation da
 - Compares prudent / central / dynamic deterministic scenarios. Milestone dates and personalized budget feedback are illustrative, not investment recommendations. No tax, sale of other assets, or debt amortization is modeled.
 - Generated NWD brand icon lives in `public/nwd-icon.png`, `public/apple-touch-icon.png` and `app/icon.png`.
 - Forecast model tests: `npm run test:forecast`.
+
+## Running app
+
+The running journal is now maintained in Pace. The Supabase `sport_running_sessions` migration and table remain intact for existing users. No training records are deleted by this change.

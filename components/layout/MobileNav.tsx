@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { BarChart3, Footprints, House, Layers3, Settings2 } from 'lucide-react'
+import { BarChart3, House, Layers3, Settings2 } from 'lucide-react'
 import { motion, useReducedMotion } from 'framer-motion'
 import NavPending from './NavPending'
 
@@ -10,7 +10,6 @@ const NAV = [
   { href: '/', label: 'Accueil', icon: House },
   { href: '/assets', label: 'Placements', icon: Layers3 },
   { href: '/analyses', label: 'Analyses', icon: BarChart3 },
-  { href: '/sport', label: 'Sport', icon: Footprints },
   { href: '/settings', label: 'Réglages', icon: Settings2 },
 ]
 
