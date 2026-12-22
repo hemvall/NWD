@@ -79,7 +79,7 @@ export interface NetWorthSnapshot {
   net_worth: number
   snapshot_date: string
   is_automatic?: boolean
-  asset_details?: AssetDetails | null
+  asset_details?: (AssetDetails & { _record_kind?: 'monthly' }) | null
   liability_details?: LiabilityDetails | null
 }
 

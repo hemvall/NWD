@@ -50,7 +50,7 @@ export function resolvePosition(asset: Asset, quotes: Record<string, { price_eur
   const price = asset.pricing_mode === 'market'
     ? (hasValidQuote ? quote.price_eur : cachedPrice) : null
   const quantity = safe(asset.quantity)
-  const fallback = safe(asset.value) || safe(asset.allocated_value)
+  const fallback = asset.pricing_mode === 'market' ? safe(asset.value) || safe(asset.allocated_value) : safe(asset.value)
   // Never turn a previously counted allocation into zero solely because
   // a price source is offline. The fallback is an existing declared amount.
   const value = asset.pricing_mode === 'market' && price !== null && quantity > 0
@@ -90,4 +90,51 @@ export function buildPortfolio(
     anchor, positions, categories, totalAssets, reservedAssets,
     liabilities, netWorth: totalAssets - liabilities,
   }
+}
+
+// The monthly record is an observation of the portfolio, not another deposit.
+// Never overwrite a historical manual baseline on the first day of a month.
+export function monthlyRecordDate(snapshots: NetWorthSnapshot[], today: string): string {
+  const month = today.slice(0, 7)
+  const existing = snapshots.find(s => s.snapshot_date.startsWith(month + '-') &&
+    s.is_automatic && s.asset_details?._record_kind === 'monthly')
+  if (existing) return existing.snapshot_date
+  const first = month + '-01'
+  if (!snapshots.some(s => s.snapshot_date === first && !s.is_automatic)) return first
+  if (!snapshots.some(s => s.snapshot_date === today && !s.is_automatic)) return today
+  throw new Error('Un relevé historique existe déjà à cette date. Tu peux enregistrer le mois à partir du lendemain.')
+}
+
+export function portfolioAssetDetails(summary: PortfolioSummary): AssetDetails {
+  const historic = summary.anchor?.asset_details
+  const categories = summary.categories
+  // Only preserve legacy subcategory detail to the extent it is still included
+  // in the actual portfolio. Unclassified positions go to Autres.
+  const share = (value: number | undefined, category: AssetCategory) =>
+    categories[category].baseline > 0
+      ? safe(value) * categories[category].remainder / categories[category].baseline : 0
+  const named = (category: AssetCategory, pattern: RegExp, excluded?: RegExp) => summary.positions
+    .filter(p => p.category === category && pattern.test(p.name) && !excluded?.test(p.name)).reduce((sum, p) => sum + p.current_value, 0)
+  const details: AssetDetails = {
+    immobilier: categories.real_estate.total,
+    cto: categories.stocks.total,
+    livrets: categories.cash.total,
+    cryptos: categories.crypto.total,
+    voiture: share(historic?.voiture, 'other') + named('other', /voiture|automobile/i),
+    montres: share(historic?.montres, 'collection') + named('collection', /montre/i, /(?:cartes?|jeux?) pok[eé]mon/i),
+    cartesPokemon: share(historic?.cartesPokemon, 'collection') + named('collection', /cartes? pok[eé]mon/i),
+    jeuxPokemon: share(historic?.jeuxPokemon, 'collection') + named('collection', /jeux? pok[eé]mon/i, /cartes? pok[eé]mon/i),
+    autres: 0,
+  }
+  details.autres = Math.max(0, summary.totalAssets - Object.values(details).reduce((sum, v) => sum + v, 0))
+  return details
+}
+
+export function manualBalance(current: number, input: string, delta: boolean): number {
+  const normalized = input.trim().replace(',', '.')
+  if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(normalized)) return NaN
+  const value = Number(normalized)
+  if (!Number.isFinite(value)) return NaN
+  const result = Math.round((delta ? current + value : value) * 100) / 100
+  return result >= 0 ? result : NaN
 }

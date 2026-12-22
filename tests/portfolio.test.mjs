@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPortfolio, manualAnchor } from '../lib/portfolio.ts'
+import { buildPortfolio, manualAnchor, monthlyRecordDate, portfolioAssetDetails, manualBalance } from '../lib/portfolio.ts'
 
 const original = {
   id:'manual-1',user_id:'u1',snapshot_date:'2026-11-01',
@@ -59,4 +59,44 @@ test('allocation overflow is clamped at the category reserve',() => {
   const x = buildPortfolio([holding('Over','stocks',600,600)],[original],0)
   assert.equal(x.categories.stocks.remainder,0)
   assert.equal(x.totalAssets,19310-460+600)
+})
+
+test('a monthly observation does not add the deposited money again', () => {
+  const assets = [holding('REVOLUT','cash',3800,2000)]
+  const before = buildPortfolio(assets, [original], 0)
+  assert.equal(before.categories.cash.total, 3800)
+  const date = monthlyRecordDate([original], '2026-12-22')
+  assert.equal(date, '2026-12-01')
+  const record = {...original, id:'month', snapshot_date:date, is_automatic:true,
+    total_assets:before.totalAssets, net_worth:before.netWorth,
+    asset_details:{...portfolioAssetDetails(before), _record_kind:'monthly'}}
+  const after = buildPortfolio(assets, [original,record], 0)
+  assert.equal(after.totalAssets, before.totalAssets)
+  assert.equal(after.categories.cash.total, 3800)
+  assert.equal(monthlyRecordDate([original,record], '2026-12-29'), date)
+})
+test('historical balance may be corrected to zero without resurrecting it', () => {
+  const assets = [holding('REVOLUT','cash',3600,0), holding('Épargne historique','cash',0,2000)]
+  const result = buildPortfolio(assets,[original],0)
+  assert.equal(result.categories.cash.remainder,0)
+  assert.equal(result.categories.cash.total,3600)
+  assert.equal(result.positions[1].current_value,0)
+})
+test('direct balances and signed changes are distinct and never go negative', () => {
+  assert.equal(manualBalance(1800,'+1800',true),3600)
+  assert.equal(manualBalance(1800,'3600',false),3600)
+  assert.equal(manualBalance(1800,'-200,25',true),1599.75)
+  assert.equal(manualBalance(1800,'0',false),0)
+  assert.equal(Number.isNaN(manualBalance(1800,'-1801',true)),true)
+  assert.equal(Number.isNaN(manualBalance(1800,'',false)),true)
+})
+test('monthly record avoids overwriting the old historical baseline', () => {
+  const existing = {...original,snapshot_date:'2026-12-01'}
+  assert.equal(monthlyRecordDate([existing], '2026-12-22'),'2026-12-22')
+})
+test('snapshot details include current holdings, not just historical category amounts', () => {
+  const x = buildPortfolio([holding('Revolut','cash',3800,2000),holding('Montre','collection',1000,700)], [original],0)
+  const details = portfolioAssetDetails(x)
+  assert.equal(details.livrets,3800)
+  assert.ok(Math.abs(Object.values(details).reduce((a,b)=>a+b,0)-x.totalAssets) < 0.000001)
 })

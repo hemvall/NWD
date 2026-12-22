@@ -7,6 +7,8 @@ import Header from '@/components/layout/Header'
 import WealthEvolution from '@/components/dashboard/WealthEvolution'
 import ComparisonView from '@/components/dashboard/ComparisonView'
 import SavingsRate from '@/components/dashboard/SavingsRate'
+import RecordMonthButton from '@/components/dashboard/RecordMonthButton'
+import { portfolioAssetDetails } from '@/lib/portfolio'
 import SnapshotManager from '@/components/dashboard/SnapshotManager'
 import ForecastStudio from '@/components/dashboard/ForecastStudio'
 import MonteCarloSimulator from '@/components/dashboard/MonteCarloSimulator'
@@ -18,7 +20,7 @@ import { usePortfolio } from '@/hooks/usePortfolio'
 import { useSnapshots } from '@/hooks/useSnapshots'
 import { useLiabilities } from '@/hooks/useLiabilities'
 import { useGoal } from '@/hooks/useGoal'
-import type { NetWorthSnapshot, AssetDetails } from '@/lib/types'
+import type { NetWorthSnapshot } from '@/lib/types'
 
 type Tab = 'historique' | 'projections' | 'repartition'
 const TABS: { id: Tab; label: string; icon: typeof History }[] = [
@@ -59,18 +61,7 @@ export default function AnalysesPage() {
   const { goal, isLoading: goalLoading } = useGoal()
   const reducedMotion = useReducedMotion()
   const latestSnapshot = snapshots[snapshots.length - 1] ?? null
-  const anchor = portfolio.anchor?.asset_details
-  const breakdown: AssetDetails = {
-    immobilier: portfolio.categories.real_estate.total,
-    cto: portfolio.categories.stocks.total,
-    livrets: portfolio.categories.cash.total,
-    cryptos: portfolio.categories.crypto.total,
-    voiture: anchor?.voiture ?? 0,
-    montres: Math.max(0, (anchor?.montres ?? 0) + (portfolio.categories.collection.total - portfolio.categories.collection.baseline)),
-    cartesPokemon: anchor?.cartesPokemon ?? 0,
-    jeuxPokemon: anchor?.jeuxPokemon ?? 0,
-    autres: Math.max(0, portfolio.categories.other.total - (anchor?.voiture ?? 0)) + portfolio.categories.retirement.total,
-  }
+  const breakdown = portfolioAssetDetails(portfolio)
   const liveSnapshot: NetWorthSnapshot = {
     ...(latestSnapshot ?? { id: 'preview', user_id: '', snapshot_date: new Date().toISOString().slice(0,10) }),
     total_assets: portfolio.totalAssets, total_liabilities: portfolio.liabilities,
@@ -101,7 +92,9 @@ export default function AnalysesPage() {
               <WealthEvolution snapshots={snapshots} isLoading={snapshotsLoading} />
               <Section title="Comparer mes relevés"><ComparisonView snapshots={snapshots} isLoading={snapshotsLoading} /></Section>
               <Section title="Épargne mensuelle"><SavingsRate snapshots={snapshots} isLoading={snapshotsLoading} /></Section>
-              <Section title="Tous mes relevés"><SnapshotManager snapshots={snapshots} liabilities={liabilities} isLoading={snapshotsLoading} onSave={upsertSnapshot} onDelete={deleteSnapshot} /></Section>
+              <Section title="Tous mes relevés"><SnapshotManager snapshots={snapshots} liabilities={liabilities} isLoading={snapshotsLoading} onSave={upsertSnapshot} onDelete={deleteSnapshot} anchorId={portfolio.anchor?.id}
+                recordMonth={<RecordMonthButton totalAssets={portfolio.totalAssets} liabilities={portfolio.liabilities} netWorth={portfolio.netWorth}
+                  disabled={portfolio.isLoading || Boolean(portfolio.error)} onSave={portfolio.saveMonthlyRecord}/> } /></Section>
             </>}
             {tab === 'projections' && <>
               <ForecastStudio initial={{

@@ -1,10 +1,9 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { ChevronDown, ChevronUp, Loader2 } from 'lucide-react'
+import { Loader2 } from 'lucide-react'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { formatCurrency } from '@/lib/utils'
-import { CATEGORY_LABELS } from '@/lib/portfolio'
+import { CATEGORY_LABELS, manualBalance } from '@/lib/portfolio'
 import { instrumentNotes, knownInstrument, type Instrument } from '@/lib/instrument-catalog'
 import InstrumentPicker from '@/components/assets/InstrumentPicker'
 import type { Asset, AssetCategory, AssetFormData } from '@/lib/types'
@@ -15,7 +14,7 @@ type Props = {
   onSave: (data: AssetFormData) => Promise<void>
   initial?: Asset | null
   defaultCategory?: AssetCategory
-  availableByCategory?: Partial<Record<AssetCategory, number>>
+  legacyBalance?: { category: AssetCategory; value: number }
 }
 
 const CATEGORIES: AssetCategory[] = ['stocks', 'crypto', 'cash', 'real_estate', 'collection', 'retirement', 'other']
@@ -44,14 +43,14 @@ function fromAsset(asset: Asset): Instrument | null {
 }
 
 export default function AssetDialog({
-  open, onClose, onSave, initial, defaultCategory = 'cash', availableByCategory = {},
+  open, onClose, onSave, initial, defaultCategory = 'cash', legacyBalance,
 }: Props) {
   const [form, setForm] = useState<AssetFormData>(() => newForm(defaultCategory))
   const [instrument, setInstrument] = useState<Instrument | null>(null)
   const [quote, setQuote] = useState<{ price_eur: number; updated_at: string } | null>(null)
   const [quoteLoading, setQuoteLoading] = useState(false)
-  const [allocationEdited, setAllocationEdited] = useState(false)
-  const [allocationOpen, setAllocationOpen] = useState(false)
+  const [balanceMode, setBalanceMode] = useState<'balance' | 'delta'>('balance')
+  const [delta, setDelta] = useState('')
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
 
@@ -65,20 +64,26 @@ export default function AssetDialog({
       symbol: initial.symbol ?? '',
       quantity: initial.quantity != null && Number(initial.quantity) > 0 ? String(initial.quantity) : '',
       allocated_value: initial.allocated_value != null ? String(initial.allocated_value) : '',
+    } : legacyBalance ? {
+      ...newForm(legacyBalance.category), name: CATEGORY_LABELS[legacyBalance.category] + ' historique',
+      pricing_mode: 'manual', value: String(legacyBalance.value), allocated_value: String(legacyBalance.value),
     } : newForm(defaultCategory))
     setInstrument(initial ? fromAsset(initial) : null)
-    setAllocationEdited(Boolean(initial))
-    setAllocationOpen(false)
+    setBalanceMode('balance')
+    setDelta('')
     setQuote(null)
     setError('')
-  }, [open, initial, defaultCategory])
+  }, [open, initial, defaultCategory, legacyBalance])
 
   const category = form.category
   const marketAllowed = category === 'stocks' || category === 'crypto'
   const market = marketAllowed && form.pricing_mode === 'market'
-  const remaining = Math.max(0, availableByCategory[category] ?? 0)
-  const existingAllocation = initial?.category === category ? Math.max(0, Number(initial.allocated_value ?? 0)) : 0
-  const maxAllocation = remaining + existingAllocation
+  const previousBalance = Number(initial?.value ?? legacyBalance?.value ?? 0)
+  const canAdjustBalance = !market && (Boolean(initial && initial.pricing_mode !== 'market') || Boolean(legacyBalance))
+  const nextBalance = manualBalance(previousBalance, balanceMode === 'delta' ? delta : form.value, balanceMode === 'delta')
+  // Only a legacy balance consumes the inherited base. Editing an existing
+  // position keeps its original accounting offset unchanged.
+  const allocation = Number(legacyBalance?.value ?? initial?.allocated_value ?? 0)
 
   useEffect(() => {
     if (!market || !instrument) {
@@ -106,17 +111,6 @@ export default function AssetDialog({
   const estimatedValue = quote && Number.isFinite(quantity) && quantity > 0
     ? quote.price_eur * quantity : null
 
-  useEffect(() => {
-    if (allocationEdited || !open) return
-    const amount = market ? estimatedValue : Number(form.value || 0)
-    if (amount === null || !Number.isFinite(amount) || amount <= 0) {
-      setForm(previous => previous.allocated_value ? { ...previous, allocated_value: '' } : previous)
-      return
-    }
-    const proposed = Math.min(maxAllocation, amount)
-    const next = proposed.toFixed(2)
-    setForm(previous => previous.allocated_value === next ? previous : { ...previous, allocated_value: next })
-  }, [open, allocationEdited, market, estimatedValue, form.value, maxAllocation])
 
   function selectInstrument(value: Instrument) {
     setInstrument(value)
@@ -125,9 +119,7 @@ export default function AssetDialog({
       ...previous, category: value.category, pricing_mode: 'market',
       name: value.name, symbol: value.symbol, value: '',
       notes: instrumentNotes(value),
-      allocated_value: '',
     }))
-    setAllocationEdited(false)
     setError('')
   }
 
@@ -135,21 +127,19 @@ export default function AssetDialog({
     setForm(newForm(value))
     setInstrument(null)
     setQuote(null)
-    setAllocationEdited(false)
-    setAllocationOpen(false)
     setError('')
   }
 
   async function submit(event: React.FormEvent) {
     event.preventDefault()
-    const amount = Number(form.value || 0)
-    const allocated = Number(form.allocated_value || 0)
+    const amount = market ? Number(form.value || 0) : nextBalance
+    const allocated = allocation
     const units = Number(form.quantity || 0)
     const symbol = instrument?.symbol ?? ''
     if (!form.name.trim() || form.name.length > 150 ||
       !Number.isFinite(amount) || amount < 0 ||
-      !Number.isFinite(allocated) || allocated < 0 || allocated > maxAllocation + 0.001) {
-      setError('Vérifie les informations et le montant à répartir.')
+      !Number.isFinite(allocated) || allocated < 0) {
+      setError('Indique un nom et un solde final positif ou nul.')
       return
     }
     if (market && (!instrument || !/^[A-Z0-9][A-Z0-9.\-^=]{0,15}$/.test(symbol) ||
@@ -161,7 +151,7 @@ export default function AssetDialog({
       setError('Cours indisponible : renseigne une valeur de secours pour pouvoir enregistrer cette position.')
       return
     }
-    if (!market && !form.value.trim()) {
+    if (!market && balanceMode === 'balance' && !form.value.trim()) {
       setError('Indique la valeur actuelle de ce placement en euros.')
       return
     }
@@ -187,16 +177,16 @@ export default function AssetDialog({
     <Dialog open={open} onOpenChange={value => !value && onClose()}>
       <DialogContent className="w-[calc(100vw-24px)] sm:max-w-[480px] max-h-[88dvh] overflow-y-auto rounded-[27px] !border-white/10 !bg-[#17181a] !text-white p-5 sm:p-7">
         <DialogHeader>
-          <DialogTitle className="text-xl tracking-tight">{initial ? 'Modifier cette position' : 'Ajouter un placement'}</DialogTitle>
+          <DialogTitle className="text-xl tracking-tight">{legacyBalance ? 'Modifier le solde historique' : initial ? 'Modifier le placement' : 'Ajouter un placement'}</DialogTitle>
           <DialogDescription className="text-sm text-white/40">
-            Choisis ton instrument, puis indique combien de parts tu possèdes.
+            {legacyBalance ? 'Indique le montant qui reste réellement sur ce solde, en plus de tes autres positions.' : market ? 'Indique les parts que tu détiens actuellement.' : 'Indique le solde actuel ou une variation. Le patrimoine sera recalculé automatiquement.'}
           </DialogDescription>
         </DialogHeader>
         <form className="space-y-4 mt-2" onSubmit={submit}>
           {error && <p role="alert" className="rounded-xl bg-rose-500/10 px-3 py-2 text-sm text-rose-300">{error}</p>}
           <div className="space-y-2">
             <label htmlFor="holding-category" className="text-xs text-white/60">Type de portefeuille</label>
-            <select id="holding-category" value={category} className={textInput}
+            <select id="holding-category" value={category} disabled={Boolean(initial || legacyBalance)} className={textInput}
               onChange={event => changeCategory(event.target.value as AssetCategory)}>
               {CATEGORIES.map(value => (
                 <option key={value} value={value} className="bg-[#1b1c1e]">{CATEGORY_LABELS[value]}</option>
@@ -204,11 +194,11 @@ export default function AssetDialog({
             </select>
           </div>
 
-          {marketAllowed && (
+          {marketAllowed && !legacyBalance && (
             <div className="grid grid-cols-2 gap-2 p-1 rounded-2xl bg-white/[0.05]" role="group" aria-label="Mode de valorisation">
               {(['market', 'manual'] as const).map(mode => (
                 <button key={mode} type="button" aria-pressed={form.pricing_mode === mode}
-                  onClick={() => setForm(previous => ({ ...previous, pricing_mode: mode }))}
+                  onClick={() => {setBalanceMode('balance'); setDelta(''); setForm(previous => ({ ...previous, pricing_mode: mode }))}}
                   className={'rounded-xl py-3 text-xs font-semibold transition-colors ' +
                     (form.pricing_mode === mode ? 'bg-white text-black' : 'text-white/45')}>
                   {mode === 'market' ? 'Cours automatique' : 'Valeur manuelle'}
@@ -223,9 +213,8 @@ export default function AssetDialog({
                 selected={instrument} onSelect={selectInstrument}
                 onClear={() => {
                   setInstrument(null); setQuote(null)
-                  setForm(previous => ({ ...previous, name: '', symbol: '', notes: '', value: '', allocated_value: '' }))
-                  setAllocationEdited(false)
-                }} />
+                  setForm(previous => ({ ...previous, name: '', symbol: '', notes: '', value: '' }))
+                              }} />
               {instrument && <>
                 <div className="space-y-2">
                   <label htmlFor="holding-quantity" className="text-xs text-white/60">Nombre de parts / quantité détenue</label>
@@ -264,49 +253,33 @@ export default function AssetDialog({
                   placeholder="Ex. Livret A, voiture, PEA…" />
               </div>
               <div className="space-y-2">
-                <label htmlFor="holding-value" className="text-xs text-white/60">Valeur actuelle (€)</label>
-                <input id="holding-value" className={textInput} required type="number" min="0" step="0.01"
-                  inputMode="decimal" value={form.value}
-                  onChange={event => setForm(previous => ({ ...previous, value: event.target.value }))}
-                  placeholder="2000" />
+                {canAdjustBalance && <div className="grid grid-cols-2 gap-1 p-1 rounded-2xl bg-white/[0.05]" role="group" aria-label="Mode de mise à jour">
+                  {(['balance', 'delta'] as const).map(mode => <button key={mode} type="button" aria-pressed={balanceMode === mode}
+                    onClick={() => setBalanceMode(mode)} className={'rounded-xl py-3 text-xs font-semibold ' + (balanceMode === mode ? 'bg-white text-black' : 'text-white/45')}>
+                    {mode === 'balance' ? 'Nouveau solde' : 'Ajouter / retirer'}
+                  </button>)}
+                </div>}
+                <label htmlFor="holding-value" className="text-xs text-white/60">{balanceMode === 'delta' ? 'Variation (+ ou − €)' : 'Solde actuel (€)'}</label>
+                <input id="holding-value" className={textInput} required type="text"
+                  inputMode="decimal" value={balanceMode === 'delta' ? delta : form.value}
+                  onChange={event => {
+                    const value = event.target.value
+                    if (balanceMode === 'delta') setDelta(value)
+                    else if (canAdjustBalance && /^[+-]/.test(value.trim())) { setDelta(value); setBalanceMode('delta') }
+                    else setForm(previous => ({ ...previous, value }))
+                  }}
+                  placeholder={balanceMode === 'delta' ? '+1800' : '2000'} />
+                {canAdjustBalance && <div className="rounded-2xl px-4 py-3 border border-white/[0.08] bg-white/[0.035]">
+                  <div className="flex items-center justify-between text-xs text-white/45"><span>Solde précédent</span><span>{accurateEuro(previousBalance)}</span></div>
+                  <div className="flex items-center justify-between mt-2"><span className="text-sm text-white/70">Nouveau solde</span>
+                    <strong className="text-lg tabular-nums">{Number.isFinite(nextBalance) ? accurateEuro(nextBalance) : '—'}</strong></div>
+                </div>}
               </div>
             </>
           )}
 
           {(!market || instrument) && (
             <>
-              <div className="rounded-[20px] border border-white/[0.08] bg-white/[0.035] overflow-hidden">
-                <button type="button" onClick={() => setAllocationOpen(previous => !previous)}
-                  aria-expanded={allocationOpen} className="w-full flex items-center justify-between gap-3 p-4 text-left">
-                  <div className="min-w-0">
-                    <p className="text-xs font-medium text-white/70">Répartition du patrimoine</p>
-                    <p className="text-[11px] text-white/35 mt-1">
-                      {formatCurrency(Number(form.allocated_value || 0))} repris de ton patrimoine existant
-                    </p>
-                  </div>
-                  {allocationOpen ? <ChevronUp className="h-4 w-4 text-white/40 shrink-0" /> :
-                    <ChevronDown className="h-4 w-4 text-white/40 shrink-0" />}
-                </button>
-                {allocationOpen && (
-                  <div className="px-4 pb-4 border-t border-white/[0.06] pt-4 space-y-3">
-                    <p className="text-xs text-white/45 leading-relaxed">
-                      Si cet argent est déjà inclus dans ton patrimoine, on le déduit du solde non réparti.
-                      Sinon, laisse 0 € : ce sera un nouvel actif.
-                    </p>
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="text-white/45">Solde disponible</span>
-                      <strong className="text-emerald-300">{formatCurrency(maxAllocation)}</strong>
-                    </div>
-                    <label htmlFor="holding-allocation" className="text-xs text-white/60 block">Montant déjà comptabilisé (€)</label>
-                    <input id="holding-allocation" type="number" min="0" max={maxAllocation} step="0.01"
-                      inputMode="decimal" value={form.allocated_value ?? ''}
-                      onChange={event => {
-                        setAllocationEdited(true)
-                        setForm(previous => ({ ...previous, allocated_value: event.target.value }))
-                      }} className={textInput} />
-                  </div>
-                )}
-              </div>
               <div className="space-y-2">
                 <label htmlFor="holding-notes" className="text-xs text-white/60">
                   Informations complémentaires (facultatif)
@@ -323,10 +296,10 @@ export default function AssetDialog({
               className="flex-1 rounded-full bg-white/[0.08] text-white/70 py-3.5 text-sm disabled:opacity-50">
               Annuler
             </button>
-            <button type="submit" disabled={saving || (market && !instrument)}
+            <button type="submit" disabled={saving || (market && !instrument) || (!market && !Number.isFinite(nextBalance))}
               className="flex-1 rounded-full bg-white text-black py-3.5 text-sm font-semibold flex items-center justify-center gap-2 disabled:opacity-40">
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-              {initial ? 'Enregistrer' : 'Ajouter'}
+              {initial || legacyBalance ? 'Enregistrer' : 'Ajouter'}
             </button>
           </div>
         </form>
