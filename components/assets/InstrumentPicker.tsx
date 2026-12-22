@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronDown, Search } from 'lucide-react'
+import AssetIcon from '@/components/assets/AssetIcon'
 import { searchCatalogue, type Instrument } from '@/lib/instrument-catalog'
 
 type Props = {
@@ -59,13 +60,16 @@ export default function InstrumentPicker({ category, selected, onSelect, onClear
     return (
       <div className="rounded-[20px] border border-emerald-300/20 bg-emerald-400/[0.065] p-4">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          <div className="flex min-w-0 gap-3 items-center">
+            <AssetIcon name={selected.name} symbol={selected.symbol} category={selected.category}/>
+            <div className="min-w-0">
             <div className="flex items-center flex-wrap gap-2 mb-1">
               <span className="text-[11px] font-semibold tracking-wider rounded-md bg-emerald-300/15 text-emerald-300 px-2 py-1">{selected.displaySymbol}</span>
               <span className="text-[11px] text-white/40">{selected.kind}</span>
               <Check className="h-3.5 w-3.5 text-emerald-400" />
             </div>
             <p className="font-semibold text-sm leading-5">{selected.name}</p>
+            </div>
           </div>
           <button type="button" onClick={() => { onClear(); setQuery('') }} aria-label="Changer d'instrument"
             className="flex shrink-0 items-center gap-1 text-[11px] text-white/55 hover:text-white py-1">
@@ -107,9 +111,7 @@ export default function InstrumentPicker({ category, selected, onSelect, onClear
         ) : suggestions.map(instrument => (
           <button type="button" key={instrument.symbol} onClick={() => { onSelect(instrument); setQuery('') }}
             className="flex w-full items-center gap-3 px-3 py-3.5 text-left border-b border-white/[0.055] last:border-0 hover:bg-white/[0.07] focus-visible:bg-white/[0.07] transition-colors">
-            <div className="h-9 w-9 shrink-0 rounded-xl bg-white/[0.07] flex items-center justify-center font-bold text-xs text-emerald-300">
-              {instrument.displaySymbol.slice(0, 3)}
-            </div>
+            <AssetIcon name={instrument.name} symbol={instrument.symbol} category={instrument.category}/>
             <div className="min-w-0 flex-1">
               <p className="text-xs sm:text-sm text-white/90 font-semibold leading-4 truncate">{instrument.name}</p>
               <p className="text-[11px] text-white/40 mt-1 truncate">

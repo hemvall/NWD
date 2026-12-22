@@ -2,16 +2,17 @@
 
 Next.js · Supabase · Recharts · Framer Motion
 
-## Montants historiques et positions détaillées
+## Mise à jour des soldes et relevés mensuels
 
-Les relevés historiques existants restent la **référence de patrimoine**. Il n'y a **aucune migration automatique** de montants vers des positions fictives. Les actifs historiques apparaissent dans chaque catégorie en tant que « Montant à répartir ».
+Dans **Portefeuilles**, ouvre une position puis choisis **Modifier le solde** :
+- **Nouveau solde** remplace le montant actuel (par exemple 3 800 €).
+- **Ajouter / retirer** applique une variation signée au solde (par exemple +1 800 €). Le solde final est affiché avant confirmation.
+- Pour un ancien **Solde historique**, utilise **Modifier** directement. Il est remplacé par une position manuelle sans ajouter une seconde fois sa valeur. Si ce montant est déjà inclus dans un autre compte, indique zéro ; ne le fais que s'il s'agit effectivement du même argent.
+- **Ajouter** crée un nouveau placement ; les anciens soldes ne sont jamais absorbés implicitement.
 
-1. Ouvrir **Portefeuilles** et toucher « Répartir » depuis Bourse, Crypto ou Épargne.
-2. Ajouter un nom et, si la catégorie le permet, un ticker et une quantité (par exemple BTC, SOL, NVDA, GOOG ou GOOGL).
-3. Dans « Montant déjà comptabilisé », indiquer la part issue du relevé historique, par exemple 500 € provenant des 4 200 € de crypto historiques. À 0 €, la position est traitée comme un apport supplémentaire.
-4. Le total est calculé ainsi : **base du dernier relevé manuel - sommes allouées + valeur actuelle de toutes les positions**. Les dettes sont ensuite déduites.
+**Enregistrer le mois**, depuis Portefeuilles ou Analyses, copie les valeurs actuelles dans l'historique ; aucune position n'est modifiée. Les relevés générés depuis le portefeuille sont marqués `is_automatic: true` et le détail JSON contient `_record_kind: "monthly"`. Cela évite de changer la base historique et de recompter des positions déjà valorisées. Réenregistrer le même mois actualise ce relevé. Le dernier relevé historique manuel reste protégé car il contient le solde initial non encore remplacé.
 
-Exemple : patrimoine historique 19 310 €, allocation crypto de 2 000 €, valeur actuelle de la position crypto 2 500 € → patrimoine actuel 19 810 € (à dettes égales).
+Les données historiques ne sont pas modifiées automatiquement : corriger un doublon ancien requiert de confirmer le solde réel de chaque compte.
 
 ## Cours de marché
 

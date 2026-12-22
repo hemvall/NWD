@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { format } from 'date-fns'
-import { Plus, Pencil, Trash2, ChevronDown } from 'lucide-react'
+import { Pencil, Trash2, ChevronDown } from 'lucide-react'
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Button } from '@/components/ui/button'
@@ -16,6 +16,8 @@ interface Props {
   isLoading: boolean
   onSave: (date: string, totalAssets: number, totalLiabilities: number, assetDetails: AssetDetails, liabilityDetails: LiabilityDetails) => Promise<void>
   onDelete: (id: string) => Promise<void>
+  anchorId?: string
+  recordMonth: React.ReactNode
 }
 
 const NEON_COLORS: Record<string, string> = {
@@ -60,13 +62,12 @@ function MiniDonutTooltip({ active, payload }: { active?: boolean; payload?: { n
   )
 }
 
-export default function SnapshotManager({ snapshots, liabilities, isLoading, onSave, onDelete }: Props) {
+export default function SnapshotManager({ snapshots, liabilities, isLoading, onSave, onDelete, anchorId, recordMonth }: Props) {
   const [dialogOpen, setDialogOpen] = useState(false)
   const [editing, setEditing] = useState<NetWorthSnapshot | null>(null)
   const [deletingId, setDeletingId] = useState<string | null>(null)
   const [expandedId, setExpandedId] = useState<string | null>(null)
 
-  function openAdd() { setEditing(null); setDialogOpen(true) }
   function openEdit(snapshot: NetWorthSnapshot) { setEditing(snapshot); setDialogOpen(true) }
 
   async function handleDelete(snapshot: NetWorthSnapshot) {
@@ -77,7 +78,8 @@ export default function SnapshotManager({ snapshots, liabilities, isLoading, onS
 
   function toggleExpand(id: string) { setExpandedId(prev => prev === id ? null : id) }
 
-  const sorted = [...snapshots].sort((a, b) => b.snapshot_date.localeCompare(a.snapshot_date))
+  const [showDaily, setShowDaily] = useState(false)
+  const sorted = snapshots.filter(s => showDaily || !s.is_automatic || s.asset_details?._record_kind === 'monthly').sort((a, b) => b.snapshot_date.localeCompare(a.snapshot_date))
 
   if (isLoading) {
     return (
@@ -89,26 +91,23 @@ export default function SnapshotManager({ snapshots, liabilities, isLoading, onS
 
   return (
     <>
-      <div className="flex items-center justify-between mb-3">
-        <span className="text-[10px] uppercase tracking-widest text-white/30">Historique</span>
-        <Button size="sm" variant="outline" onClick={openAdd}
-          className="gap-1.5 text-xs h-7 bg-white/[0.03] border-white/[0.06] text-white/60 hover:text-white hover:bg-white/[0.06]">
-          <Plus className="h-3 w-3" /> Ajouter
-        </Button>
+      <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+        {recordMonth}
+        <a href="/assets" className="text-xs text-white/60 hover:text-white">Modifier mes soldes</a>
       </div>
+      <label className="flex gap-2 items-center text-xs text-white/50 mb-4 cursor-pointer">
+        <input type="checkbox" checked={showDaily} onChange={event => setShowDaily(event.target.checked)} />
+        Afficher aussi les relevés quotidiens
+      </label>
 
       {sorted.length === 0 ? (
         <div className="flex flex-col items-center justify-center py-8 text-center gap-2 glass-inner rounded-xl">
-          <p className="text-sm text-white/20">Aucun snapshot</p>
-          <Button size="sm" variant="outline" onClick={openAdd}
-            className="gap-1.5 text-xs bg-white/[0.03] border-white/[0.06] text-white/60 hover:text-white">
-            <Plus className="h-3 w-3" /> Premier snapshot
-          </Button>
+          <p className="text-sm text-white/40">Aucun relevé mensuel enregistré.</p>
         </div>
       ) : (
         <div className="divide-y divide-white/[0.04]">
           {sorted.map(snap => {
-            const label = format(new Date(snap.snapshot_date), 'MMMM yyyy')
+            const label = new Intl.DateTimeFormat('fr-FR', { month: 'long', year: 'numeric', ...(snap.is_automatic && snap.asset_details?._record_kind !== 'monthly' ? { day: 'numeric' as const } : {}) }).format(new Date(snap.snapshot_date + 'T12:00:00'))
             const isDeleting = deletingId === snap.id
             const isExpanded = expandedId === snap.id
             const hasDetails = !!snap.asset_details || !!snap.liability_details
@@ -139,12 +138,12 @@ export default function SnapshotManager({ snapshots, liabilities, isLoading, onS
                     {formatCurrency(snap.net_worth)}
                   </span>
                   <div className="flex items-center gap-0.5 shrink-0">
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-white/20 hover:text-white/60" onClick={() => openEdit(snap)}>
+                    {!snap.is_automatic && snap.id !== anchorId && <Button size="icon" variant="ghost" className="h-7 w-7 text-white/20 hover:text-white/60" onClick={() => openEdit(snap)}>
                       <Pencil className="h-3 w-3" />
-                    </Button>
-                    <Button size="icon" variant="ghost" className="h-7 w-7 text-white/20 hover:text-red-400" onClick={() => handleDelete(snap)} disabled={isDeleting}>
+                    </Button>}
+                    {snap.id !== anchorId && <Button size="icon" variant="ghost" className="h-7 w-7 text-white/20 hover:text-red-400" onClick={() => handleDelete(snap)} disabled={isDeleting}>
                       <Trash2 className="h-3 w-3" />
-                    </Button>
+                    </Button>}
                   </div>
                 </div>
 

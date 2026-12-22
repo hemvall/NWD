@@ -3,7 +3,7 @@
 import { useState, useMemo } from 'react'
 import { ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react'
 import { formatCurrency } from '@/lib/utils'
-import type { NetWorthSnapshot } from '@/lib/types'
+import type { AssetDetails, NetWorthSnapshot } from '@/lib/types'
 import { format } from 'date-fns'
 
 interface Props {
@@ -47,7 +47,7 @@ function buildRows(current: NetWorthSnapshot, previous: NetWorthSnapshot): Compa
   })
 
   if (current.asset_details && previous.asset_details) {
-    const assetKeys: Array<{ key: keyof NonNullable<NetWorthSnapshot['asset_details']>; label: string }> = [
+    const assetKeys: Array<{ key: keyof AssetDetails; label: string }> = [
       { key: 'immobilier', label: 'Immobilier' },
       { key: 'cto', label: 'CTO' },
       { key: 'livrets', label: 'Livrets' },

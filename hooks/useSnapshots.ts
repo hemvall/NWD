@@ -7,13 +7,15 @@ import { todayISO } from '@/lib/utils'
 
 async function fetchSnapshots(): Promise<NetWorthSnapshot[]> {
   const supabase = createClient()
-  const { data, error } = await supabase
-    .from('net_worth_snapshots')
-    .select('*')
-    .order('snapshot_date', { ascending: true })
-    .limit(120)
-  if (error) throw error
-  return data ?? []
+  const all: NetWorthSnapshot[] = []
+  // Retain the historical baseline even after hundreds of daily observations.
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await supabase.from('net_worth_snapshots').select('*')
+      .order('snapshot_date', { ascending: true }).range(offset, offset + 499)
+    if (error) throw error
+    all.push(...(data ?? []))
+    if ((data?.length ?? 0) < 500) return all
+  }
 }
 
 export function useSnapshots() {
