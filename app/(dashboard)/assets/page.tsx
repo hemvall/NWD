@@ -6,6 +6,7 @@ import { Bitcoin, ChevronDown, Landmark, Layers3, Pencil, Plus, Search, Trash2, 
 import Header from '@/components/layout/Header'
 import RecordMonthButton from '@/components/dashboard/RecordMonthButton'
 import AssetDialog from '@/components/assets/AssetDialog'
+import AssetIcon from '@/components/assets/AssetIcon'
 import { usePortfolio } from '@/hooks/usePortfolio'
 import { CATEGORY_LABELS, CATEGORY_ORDER } from '@/lib/portfolio'
 import { formatCurrency, formatDate } from '@/lib/utils'
@@ -188,7 +189,7 @@ export default function AssetsPage() {
                     <div className="flex items-center">
                     <button type="button" onClick={() => {setOpened(isOpen?null:asset.id);setDeletePending(null)}} aria-expanded={isOpen}
                       className="flex flex-1 min-w-0 items-center gap-3 pl-5 pr-2 py-4 text-left hover:bg-white/[0.035] transition-colors min-h-[76px]">
-                      <div className="h-9 w-9 shrink-0 rounded-full bg-white/[0.06] flex items-center justify-center text-sm font-semibold">{asset.name.charAt(0).toUpperCase() || '•'}</div>
+                      <AssetIcon name={asset.name} symbol={asset.symbol} category={asset.category}/>
                       <div className="min-w-0 flex-1">
                         <p className="font-medium text-sm truncate">{asset.name}</p>
                         <p className="text-[11px] text-white/35 mt-1 truncate">
