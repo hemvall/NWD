@@ -1,4 +1,4 @@
-import type { Asset, AssetCategory, AssetDetails, NetWorthSnapshot } from '@/lib/types'
+import type { Asset, AssetCategory, AssetDetails, Liability, LiabilityDetails, NetWorthSnapshot } from '@/lib/types'
 
 export type PricedPosition = Asset & {
   current_value: number
@@ -137,4 +137,35 @@ export function manualBalance(current: number, input: string, delta: boolean): n
   if (!Number.isFinite(value)) return NaN
   const result = Math.round((delta ? current + value : value) * 100) / 100
   return result >= 0 ? result : NaN
+}
+
+// Monthly analysis uses explicit observations, never a later automatic daily
+// observation from before a balance correction.
+export function monthlyRecords(snapshots: NetWorthSnapshot[]): NetWorthSnapshot[] {
+  const byMonth = new Map<string, NetWorthSnapshot>()
+  for (const snapshot of [...snapshots].sort((a,b) => a.snapshot_date.localeCompare(b.snapshot_date))) {
+    const recorded = snapshot.asset_details?._record_kind === 'monthly'
+    if (snapshot.is_automatic && !recorded) continue
+    const month = snapshot.snapshot_date.slice(0,7)
+    const previous = byMonth.get(month)
+    if (!previous || recorded || previous.asset_details?._record_kind !== 'monthly') byMonth.set(month, snapshot)
+  }
+  return [...byMonth.values()]
+}
+
+export function portfolioLiabilityDetails(summary: PortfolioSummary, liabilities: Liability[]): LiabilityDetails {
+  const details: LiabilityDetails = { creditImmobilier: 0, creditConsommation: 0, cartesCredit: 0, autres: 0 }
+  if (liabilities.length) {
+    for (const debt of liabilities) {
+      const field = debt.category === 'mortgage' ? 'creditImmobilier' :
+        debt.category === 'credit_card' ? 'cartesCredit' :
+        debt.category === 'car' || debt.category === 'personal' ? 'creditConsommation' : 'autres'
+      details[field] += safe(debt.value)
+    }
+  } else {
+    const historic = summary.anchor?.liability_details
+    for (const field of Object.keys(details) as (keyof LiabilityDetails)[]) details[field] = safe(historic?.[field])
+  }
+  details.autres += Math.max(0, summary.liabilities - Object.values(details).reduce((sum, v) => sum + v, 0))
+  return details
 }

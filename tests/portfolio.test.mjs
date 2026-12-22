@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildPortfolio, manualAnchor, monthlyRecordDate, portfolioAssetDetails, manualBalance } from '../lib/portfolio.ts'
+import { buildPortfolio, manualAnchor, monthlyRecordDate, portfolioAssetDetails, manualBalance, monthlyRecords } from '../lib/portfolio.ts'
 
 const original = {
   id:'manual-1',user_id:'u1',snapshot_date:'2026-11-01',
@@ -99,4 +99,11 @@ test('snapshot details include current holdings, not just historical category am
   const details = portfolioAssetDetails(x)
   assert.equal(details.livrets,3800)
   assert.ok(Math.abs(Object.values(details).reduce((a,b)=>a+b,0)-x.totalAssets) < 0.000001)
+})
+
+test('monthly analyses use the explicit record rather than a stale daily observation', () => {
+  const month = {...original, id:'month', snapshot_date:'2026-12-01',
+    is_automatic:true, asset_details:{...original.asset_details, _record_kind:'monthly'}}
+  const daily = {...original, id:'daily', snapshot_date:'2026-12-22', is_automatic:true}
+  assert.deepEqual(monthlyRecords([original, month, daily]).map(s=>s.id), ['manual-1','month'])
 })

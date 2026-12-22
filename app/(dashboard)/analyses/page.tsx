@@ -8,7 +8,7 @@ import WealthEvolution from '@/components/dashboard/WealthEvolution'
 import ComparisonView from '@/components/dashboard/ComparisonView'
 import SavingsRate from '@/components/dashboard/SavingsRate'
 import RecordMonthButton from '@/components/dashboard/RecordMonthButton'
-import { portfolioAssetDetails } from '@/lib/portfolio'
+import { monthlyRecords, portfolioAssetDetails } from '@/lib/portfolio'
 import SnapshotManager from '@/components/dashboard/SnapshotManager'
 import ForecastStudio from '@/components/dashboard/ForecastStudio'
 import MonteCarloSimulator from '@/components/dashboard/MonteCarloSimulator'
@@ -62,6 +62,7 @@ export default function AnalysesPage() {
   const reducedMotion = useReducedMotion()
   const latestSnapshot = snapshots[snapshots.length - 1] ?? null
   const breakdown = portfolioAssetDetails(portfolio)
+  const monthly = monthlyRecords(snapshots)
   const liveSnapshot: NetWorthSnapshot = {
     ...(latestSnapshot ?? { id: 'preview', user_id: '', snapshot_date: new Date().toISOString().slice(0,10) }),
     total_assets: portfolio.totalAssets, total_liabilities: portfolio.liabilities,
@@ -89,9 +90,9 @@ export default function AnalysesPage() {
         <AnimatePresence mode="wait" initial={false}>
           <motion.div key={tab} initial={reducedMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -7 }} transition={{ duration: 0.22 }} className="space-y-4 mt-4">
             {tab === 'historique' && <>
-              <WealthEvolution snapshots={snapshots} isLoading={snapshotsLoading} />
-              <Section title="Comparer mes relevés"><ComparisonView snapshots={snapshots} isLoading={snapshotsLoading} /></Section>
-              <Section title="Épargne mensuelle"><SavingsRate snapshots={snapshots} isLoading={snapshotsLoading} /></Section>
+              <WealthEvolution snapshots={monthly} isLoading={snapshotsLoading} />
+              <Section title="Comparer mes relevés"><ComparisonView snapshots={monthly} isLoading={snapshotsLoading} /></Section>
+              <Section title="Épargne mensuelle"><SavingsRate snapshots={monthly} isLoading={snapshotsLoading} /></Section>
               <Section title="Tous mes relevés"><SnapshotManager snapshots={snapshots} liabilities={liabilities} isLoading={snapshotsLoading} onSave={upsertSnapshot} onDelete={deleteSnapshot} anchorId={portfolio.anchor?.id}
                 recordMonth={<RecordMonthButton totalAssets={portfolio.totalAssets} liabilities={portfolio.liabilities} netWorth={portfolio.netWorth}
                   disabled={portfolio.isLoading || Boolean(portfolio.error)} onSave={portfolio.saveMonthlyRecord}/> } /></Section>

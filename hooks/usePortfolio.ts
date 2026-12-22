@@ -6,7 +6,7 @@ import { createClient } from '@/lib/supabase/client'
 import { useAssets } from '@/hooks/useAssets'
 import { useLiabilities } from '@/hooks/useLiabilities'
 import { useSnapshots } from '@/hooks/useSnapshots'
-import { buildPortfolio, manualAnchor, monthlyRecordDate, portfolioAssetDetails } from '@/lib/portfolio'
+import { buildPortfolio, manualAnchor, monthlyRecordDate, portfolioAssetDetails, portfolioLiabilityDetails } from '@/lib/portfolio'
 
 type Quote = { price_eur: number; updated_at: string; source: string }
 type Response = { prices: Record<string, Quote>; warnings: string[]; checked_at: string }
@@ -74,7 +74,7 @@ export function usePortfolio() {
         user_id: user.id, snapshot_date: today, is_automatic: true,
         total_assets: summary.totalAssets, total_liabilities: summary.liabilities,
         net_worth: summary.netWorth, asset_details: assetDetails,
-        liability_details: anchor?.liability_details ?? null,
+        liability_details: portfolioLiabilityDetails(summary, debts.liabilities),
       })
       if (!error) await timeline.mutate()
     })().catch(() => { inFlight.current = null })
@@ -91,7 +91,7 @@ export function usePortfolio() {
       total_assets: summary.totalAssets, total_liabilities: summary.liabilities,
       net_worth: summary.netWorth,
       asset_details: { ...portfolioAssetDetails(summary), _record_kind: 'monthly' },
-      liability_details: anchor?.liability_details ?? null,
+      liability_details: portfolioLiabilityDetails(summary, debts.liabilities),
     }, { onConflict: 'user_id,snapshot_date' })
     if (saveError) throw saveError
     await timeline.mutate()
