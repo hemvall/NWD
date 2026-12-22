@@ -4,9 +4,9 @@ import type { MetadataRoute } from 'next'
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: '/',
-    name: 'NWD — Finances & Sport',
+    name: 'NWD — Finance personnelle',
     short_name: 'NWD',
-    description: 'Suivez votre patrimoine, votre épargne et votre préparation sportive.',
+    description: 'Suivez votre patrimoine, votre épargne et vos placements.',
     start_url: '/',
     scope: '/',
     display: 'standalone',

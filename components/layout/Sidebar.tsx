@@ -3,7 +3,7 @@
 import Link from 'next/link'
 import Image from 'next/image'
 import { usePathname, useRouter } from 'next/navigation'
-import { BarChart3, Footprints, House, Layers3, LogOut, Settings2, Wallet } from 'lucide-react'
+import { BarChart3, House, Layers3, LogOut, Settings2, Wallet } from 'lucide-react'
 import { createClient } from '@/lib/supabase/client'
 import NavPending from './NavPending'
 
@@ -11,7 +11,6 @@ const NAV = [
   { href: '/', label: 'Accueil', icon: House },
   { href: '/assets', label: 'Portefeuilles', icon: Layers3 },
   { href: '/analyses', label: 'Analyses', icon: BarChart3 },
-  { href: '/sport', label: 'Sport', icon: Footprints },
   { href: '/settings', label: 'Paramètres', icon: Settings2 },
 ]
 
